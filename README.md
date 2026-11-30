@@ -6,7 +6,7 @@
 
 | matric | shop | feature | folder |
 | :--- | :--- | :--- | :--- |
-| 2414551 | 404 Kafe | Feature Name** (`2414551-kafe-404`) | `public/api` |
+| 2414551 | 404 Kafe | Filter by category (`2414551-kafe-404`) | `src/features/category-filter/` |
 | 2411601 | Ayam Gepuk King | Feature Name** (`2411601-ayam-gepuk-king`) | `public/api` |
 
 # React + Vite

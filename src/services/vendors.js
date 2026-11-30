@@ -2,8 +2,6 @@ import {
   collection,
   doc,
   onSnapshot,
-  query,
-  where,
   writeBatch,
 } from 'firebase/firestore'
 import { db } from '../firebase.js'
@@ -19,15 +17,6 @@ export function subscribeToVendors(onData, onError) {
 export function subscribeToVendor(vendorId, onData, onError) {
   return onSnapshot(doc(db, 'vendors', vendorId), (snapshot) => {
     onData(snapshot.exists() ? { id: snapshot.id, ...snapshot.data() } : null)
-  }, onError)
-}
-
-export function subscribeToMenu(vendorId, category, onData, onError) {
-  const menuRef = collection(db, 'vendors', vendorId, 'menu')
-  const menuQuery = category ? query(menuRef, where('category', '==', category)) : menuRef
-
-  return onSnapshot(menuQuery, (snapshot) => {
-    onData(snapshot.docs.map((item) => ({ id: item.id, ...item.data() })))
   }, onError)
 }
 

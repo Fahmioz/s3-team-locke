@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { subscribeToMenu, subscribeToVendor } from '../services/vendors.js'
+import { subscribeToCategoryMenu } from '../features/category-filter/categoryMenu.js'
+import { subscribeToVendor } from '../services/vendors.js'
 
 export function useVendor(vendorId, category) {
   const [vendor, setVendor] = useState(undefined)
@@ -19,8 +20,8 @@ export function useVendor(vendorId, category) {
 
     const handleError = (err) => setError(err.message)
     const stopVendor = subscribeToVendor(vendorId, setVendor, handleError)
-    const stopMenu = subscribeToMenu(vendorId, category, setMenu, handleError)
-    const stopAllMenu = subscribeToMenu(vendorId, '', (items) => {
+    const stopMenu = subscribeToCategoryMenu(vendorId, category, setMenu, handleError)
+    const stopAllMenu = subscribeToCategoryMenu(vendorId, '', (items) => {
       setCategories([...new Set(items.map((item) => item.category))].sort())
     }, handleError)
 

@@ -11,7 +11,6 @@
 | 2414551 | 404 Kafe                      | Filter by category (`2414551-kafe-404`)         | `src/features/category-filter/` |
 | 2411601 | Ayam Gepuk King               | Ratings and reviews (`2411601-ayam-gepuk-king`) | `public/api`                    |
 | 2415935 | Lim Chinese Muslim Restaurant | Queue estimator (`2415935-chinese-restaurant`)  | `src/features/queue-estimator`  |
-| 2413839 | The Savory Bakery             | Favourites (`2413839-the-savory-bakery`)        | `src/features/favourites/`  |
 
 # React + Vite
 

@@ -5,7 +5,6 @@ import { Loading, ErrorMessage } from '../components/Status.jsx'
 import { useAuth } from '../hooks/useAuth.js'
 import CategoryFilter from '../features/category-filter/CategoryFilter.jsx'
 import { useCategoryFilter } from '../features/category-filter/useCategoryFilter.js'
-import VendorAvailabilityPanel from '../features/availability/VendorAvailabilityPanel.jsx'
 
 function VendorPage() {
   const { id } = useParams()
@@ -28,30 +27,13 @@ function VendorPage() {
     )
   }
 
-  const isVendorOwner = Boolean(
-    user && (
-      (vendor.ownerUid && vendor.ownerUid === user.uid) ||
-      (vendor.ownerEmail && vendor.ownerEmail.toLowerCase() === user.email?.toLowerCase())
-    )
-  )
-
-  const items = menu.map((item) => ({
-    ...item,
-    vendorId: id,
-    vendorName: vendor.name,
-    available: vendor.isOpen && item.available !== false,
-  }))
+  const items = menu.map((item) => ({ ...item, vendorId: id, vendorName: vendor.name }))
 
   return (
     <section>
       <p><Link to="/">← All vendors</Link></p>
       <h2 className="section-title">{vendor.name}</h2>
       <p className="muted">{vendor.location} · {vendor.openHours}</p>
-      <VendorAvailabilityPanel
-        vendor={vendor}
-        menu={menu}
-        canManage={isVendorOwner}
-      />
       <CategoryFilter
         categories={categories}
         selectedCategory={category}

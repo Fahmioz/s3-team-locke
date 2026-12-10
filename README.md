@@ -5,13 +5,14 @@
 - [Matric No. 1 : 2414551]
 - [Matric No. 2 : 2411601]
 - [Matric No. 3 : 2415935]
+- [Matric No. 4 : 2410493]
 
-| matric  | shop                          | feature                                         | folder                          |
-| :------ | :---------------------------- | :---------------------------------------------- | :------------------------------ |
-| 2414551 | 404 Kafe                      | Filter by category (`2414551-kafe-404`)         | `src/features/category-filter/` |
-| 2411601 | Ayam Gepuk King               | Ratings and reviews (`2411601-ayam-gepuk-king`) | `src/features/ratings-and-reviews`                    |
-| 2415935 | Lim Chinese Muslim Restaurant | Queue estimator (`2415935-chinese-restaurant`)  | `src/features/queue-estimator`  |
-
+| matric  | shop                          | feature                                             | folder                             |
+| :------ | :---------------------------- | :-------------------------------------------------- | :--------------------------------- |
+| 2414551 | 404 Kafe                      | Filter by category (`2414551-kafe-404`)             | `src/features/category-filter/`    |
+| 2411601 | Ayam Gepuk King               | Ratings and reviews (`2411601-ayam-gepuk-king`)     | `src/features/ratings-and-reviews` |
+| 2415935 | Lim Chinese Muslim Restaurant | Queue estimator (`2415935-chinese-restaurant`)      | `src/features/queue-estimator`     |
+| 2410493 | Jazz Coffee                   | Opening hours and sold out (`2410493-jazz-coffee`)  | `src/features/availability/`       |
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

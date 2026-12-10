@@ -293,6 +293,87 @@
           "available": true
         }
       ]
+    },
+    {
+      "id": "2410493-jazz-coffee",
+      "name": "Jazz Coffee",
+      "location": "Mahallah Uthman, Bloc PG Parking Lot",
+      "openHours": "6:00 pm - 10:00 pm",
+      "isOpen": true,
+      "menu": [
+        {
+          "id": "2410493-m1",
+          "name": "Ice Butter Cream Latte",
+          "description": "A creamy iced latte with rich butter cream flavor",
+          "price": 11.5,
+          "category": "Drinks",
+          "popular": true,
+          "available": true
+        },
+        {
+          "id": "2410493-m2",
+          "name": "Iced Coffee",
+          "description": "Refreshing chilled coffee",
+          "price": 8,
+          "category": "Drinks",
+          "popular": false,
+          "available": true
+        },
+        {
+          "id": "2410493-m3",
+          "name": "Hot Latte",
+          "description": "Warm espresso mixed with steamed milk",
+          "price": 9,
+          "category": "Drinks",
+          "popular": false,
+          "available": true
+        },
+        {
+          "id": "2410493-m4",
+          "name": "Cream Puff",
+          "description": "A soft pastry filled with cream",
+          "price": 4,
+          "category": "Pastries",
+          "popular": false,
+          "available": true
+        },
+        {
+          "id": "2410493-m5",
+          "name": "Croissant",
+          "description": "A flaky, buttery pastry",
+          "price": 5,
+          "category": "Pastries",
+          "popular": false,
+          "available": true
+        },
+        {
+          "id": "2410493-m6",
+          "name": "Tiramisu",
+          "description": "A classic coffee-flavored dessert",
+          "price": 10,
+          "category": "Desserts",
+          "popular": true,
+          "available": true
+        },
+        {
+          "id": "2410493-m7",
+          "name": "Kek Batik",
+          "description": "A chocolate biscuit cake",
+          "price": 5,
+          "category": "Desserts",
+          "popular": false,
+          "available": true
+        },
+        {
+          "id": "2410493-m8",
+          "name": "Brownies",
+          "description": "Rich chocolate brownies",
+          "price": 6,
+          "category": "Desserts",
+          "popular": false,
+          "available": true
+        }
+      ]
     }
   ]
 }

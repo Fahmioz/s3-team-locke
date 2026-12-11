@@ -38,3 +38,11 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I asked for: Help with Firebase and fixing bugs in my Firestore code.
 - What I kept, changed or rejected, and why: I kept the fixes that helped my app work with Firestore.
 - One thing the AI got wrong and how I fixed it: I fixed some bugs in the Firestore listeners and checked that the app still built.
+
+## Milestone 2
+**Owner:** 2413839
+
+- **Tool(s):** QWEN
+- **What I asked for:** Help building the Favourites feature (Feature 9) for Milestone 2. I asked for the Firestore security rules, the React UI for a toggle button, and how to structure the data so it works across all shops.
+- **What I kept, changed or rejected, and why:** I kept the Firestore subcollection structure (`users/{uid}/favourites`) and the security rule that restricts read/write access to the logged-in user. I changed the UI design from emojis to standard text characters (`♥` / `♡`) for a more minimalistic look. 
+- **One thing the AI got wrong and how I fixed it:** The AI initially suggested using `useParams` to get the `shopId` from the URL, which caused a "Failed to resolve import" error. I fixed this by manually passing the `shopId` as a prop through the component chain.

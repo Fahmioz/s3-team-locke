@@ -39,7 +39,7 @@ function VendorPage() {
         selectedCategory={category}
         onSelectCategory={selectCategory}
       />
-      <MenuList items={items} />
+      <MenuList items={items} shopId={vendor.id} />
     </section>
   )
 }

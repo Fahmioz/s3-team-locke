@@ -1,16 +1,136 @@
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // Setup lead adds this once, inside match /databases/{database}/documents
-    function shopOwner(shopId) {
-      return get(/databases/$(database)/documents/vendors/$(shopId)).data.ownerUid;
+
+    // HELPER FUNCTIONS
+
+    function signedIn() {
+      return request.auth != null;
     }
 
-    // Feature: Favourites · owner 2413839
-    match /users/{userId}/favourites/{favId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+    function isUser(uid) {
+      return signedIn() && request.auth.uid == uid;
     }
 
+    function userDoc() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(userDoc())
+        && get(userDoc()).data.role == 'admin';
+    }
+
+    function vendorOwner(vendorId) {
+      return get(
+        /databases/$(database)/documents/vendors/$(vendorId)
+      ).data.ownerUid;
+    }
+
+    // USERS
+    match /users/{uid} {
+      allow read: if isUser(uid) || isAdmin();
+
+      allow create: if isUser(uid)
+        && request.resource.data.role == 'student';
+
+      allow update: if isAdmin()
+        || (
+          isUser(uid)
+          && request.resource.data.role == resource.data.role
+        );
+
+      allow delete: if isAdmin();
+
+      // FEATURE: FAVOURITES · OWNER 2413839
+      match /favourites/{favId} {
+        allow read, write: if isUser(uid);
+      }
+    }
+
+    // VENDORS
+    match /vendors/{vendorId} {
+
+      allow read: if resource.data.approved == true
+        || isAdmin()
+        || (
+          signedIn()
+          && resource.data.ownerUid == request.auth.uid
+        );
+
+      allow create: if isAdmin()
+        || (
+          signedIn()
+          && request.resource.data.ownerUid == request.auth.uid
+          && request.resource.data.approved == false
+        );
+
+      allow update: if isAdmin()
+        || (
+          signedIn()
+          && resource.data.ownerUid == request.auth.uid
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.approved == resource.data.approved
+        );
+
+      allow delete: if isAdmin();
+
+      // MENU
+      match /menu/{itemId} {
+        allow read: if true;
+
+        allow write: if isAdmin()
+          || (
+            signedIn()
+            && vendorOwner(vendorId) == request.auth.uid
+          );
+      }
+    }
+
+    // ORDERS
+    match /orders/{orderId} {
+
+      allow read: if signedIn()
+        && (
+          resource.data.studentUid == request.auth.uid
+          || resource.data.vendorOwnerUid == request.auth.uid
+          || isAdmin()
+        );
+
+      // Student creates own order
+      allow create: if signedIn()
+        && request.resource.data.studentUid == request.auth.uid
+        && request.resource.data.status == 'Received'
+        && request.resource.data.vendorOwnerUid
+          == vendorOwner(request.resource.data.vendorId);
+
+      // Vendor updates status, student updates pickup time
+      allow update: if signedIn()
+        && (
+          (
+            resource.data.vendorOwnerUid == request.auth.uid
+            && request.resource.data.diff(resource.data)
+              .affectedKeys().hasOnly(['status'])
+            && request.resource.data.status
+              in ['Received', 'Preparing', 'Ready', 'Collected']
+          )
+          ||
+          (
+            resource.data.studentUid == request.auth.uid
+            && resource.data.status == 'Received'
+            && request.resource.data.diff(resource.data)
+              .affectedKeys().hasOnly(['pickupTime'])
+          )
+          ||
+          isAdmin()
+        );
+
+      // Student deletes own order while still Received
+      allow delete: if signedIn()
+        && resource.data.studentUid == request.auth.uid
+        && resource.data.status == 'Received';
+    }
   }
 }

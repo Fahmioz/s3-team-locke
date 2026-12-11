@@ -20,6 +20,13 @@ export function subscribeToVendor(vendorId, onData, onError) {
   }, onError)
 }
 
+export function subscribeToVendorMenu(vendorId, onData, onError) {
+  const menuRef = collection(db, 'vendors', vendorId, 'menu')
+  return onSnapshot(menuRef, (snapshot) => {
+    onData(snapshot.docs.map((item) => ({ id: item.id, ...item.data() })))
+  }, onError)
+}
+
 export async function seedDemoData(data) {
   const vendors = Array.isArray(data) ? data : data.vendors
   if (!Array.isArray(vendors)) throw new Error('Vendor data must be an array.')

@@ -9,7 +9,7 @@
 
 | matric  | shop                          | feature                                            | folder                         |
 | :------ | :---------------------------- | :------------------------------------------------- | :----------------------------  |
-| 2414551 | 404 Kafe                      | Filter by category (`2414551-kafe-404`)            | `src/features/category-filter/`|
+| 2414551 | 404 Kafe                      |                                                      |                                |
 | 2411601 | Ayam Gepuk King           | Ratings and reviews (`2411601-ayam-gepuk-king`)    | `src/features/ratings-and-reviews` |
 | 2415935 | Lim Chinese Muslim Restaurant | Queue estimator (`2415935-chinese-restaurant`)     | `src/features/queue-estimator` |
 | 2410493 | Jazz Coffee                   | Opening hours and sold out (`2410493-jazz-coffee`) | `src/features/availability/`   |

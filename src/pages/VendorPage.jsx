@@ -2,15 +2,10 @@ import { Link, useParams } from 'react-router'
 import { useVendor } from '../hooks/useVendor.js'
 import MenuList from '../components/MenuList.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
-import { useAuth } from '../hooks/useAuth.js'
-import CategoryFilter from '../features/category-filter/CategoryFilter.jsx'
-import { useCategoryFilter } from '../features/category-filter/useCategoryFilter.js'
 
 function VendorPage() {
   const { id } = useParams()
-  const { user, loading: authLoading } = useAuth()
-  const { category, selectCategory } = useCategoryFilter(user, authLoading)
-  const { vendor, menu, categories, loading, error } = useVendor(id, category)
+  const { vendor, menu, loading, error } = useVendor(id)
 
   if (loading) return <Loading />
   if (error) return <ErrorMessage message={error} onRetry={() => window.location.reload()} />
@@ -34,11 +29,6 @@ function VendorPage() {
       <p><Link to="/">← All vendors</Link></p>
       <h2 className="section-title">{vendor.name}</h2>
       <p className="muted">{vendor.location} · {vendor.openHours}</p>
-      <CategoryFilter
-        categories={categories}
-        selectedCategory={category}
-        onSelectCategory={selectCategory}
-      />
       <MenuList items={items} shopId={vendor.id} />
     </section>
   )

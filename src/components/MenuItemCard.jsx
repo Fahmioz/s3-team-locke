@@ -1,5 +1,5 @@
 import FavouriteButton from "../features/favourites/FavouriteButton";
-import { useEffect, useState } from "react";
+import { memo } from "react";
 function MenuItemCard({ item, onAdd, shopId }) {
   return (
     <article className="card menu-item-card" style={{ position: "relative" }}>
@@ -30,4 +30,4 @@ function MenuItemCard({ item, onAdd, shopId }) {
   );
 }
 
-export default MenuItemCard;
+export default memo(MenuItemCard); // re-render only when item or onAdd change

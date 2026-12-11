@@ -180,3 +180,6 @@ start; }
 .form input, .form select { padding: 0.5rem; border: 1px solid #c5cbd3; borderradius: 8px; font: inherit; }
 .field-error { color: #b3261e; font-size: 0.85rem; margin: 0; }
 .error { border-left: 4px solid #b3261e; }
+.category-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.category-filter { padding: 0.45rem 0.85rem; border: 1px solid var(--green); border-radius: 999px; background: #fff; color: var(--green); font: inherit; font-weight: 600; cursor: pointer; }
+.category-filter:hover, .category-filter.active { background: var(--green); color: #fff; }

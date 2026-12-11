@@ -12,7 +12,7 @@
 
 | matric  | role   | shop                          | feature                                            | branch            | folder                             |
 | :------ | :----- | :---------------------------- | :------------------------------------------------- | :---------------- | :--------------------------------- |
-| 2414551 | Lead   | 404 Kafe                      |                                                      | `Fahmi-2414551`   |                                    |
+| 2414551 | Lead   | 404 Kafe                      | Filter by category (`2414551-kafe-404`)            | `shop-2414551`    | `src/features/category-filter/`    |
 | 2411601 | Member | Ayam Gepuk King               | Ratings and reviews (`2411601-ayam-gepuk-king`)    | `shop-2411601`    | `src/features/ratings-and-reviews` |
 | 2415935 | Member | Lim Chinese Muslim Restaurant | Queue estimator (`2415935-chinese-restaurant`)     | `shop-2415935`    | `src/features/queue-estimator`     |
 | 2410493 | Member | Jazz Coffee                   | Opening hours and sold out (`2410493-jazz-coffee`) | `shop-2410493`    | `src/features/availability/`       |

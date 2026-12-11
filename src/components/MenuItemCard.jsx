@@ -1,11 +1,11 @@
-import FavouriteButton from '../features/favourites/FavouriteButton';
-
+import FavouriteButton from "../features/favourites/FavouriteButton";
+import { useEffect, useState } from "react";
 function MenuItemCard({ item, onAdd, shopId }) {
   return (
-
-    <article className="card menu-item-card" style={{ position: 'relative' }}>
-
-      <div style={{ position: 'absolute', top: '10px', right: '10px', zIndex: 10 }}>
+    <article className="card menu-item-card" style={{ position: "relative" }}>
+      <div
+        style={{ position: "absolute", top: "10px", right: "10px", zIndex: 10 }}
+      >
         <FavouriteButton menuItemId={item.id} shopId={shopId} />
       </div>
 
@@ -23,11 +23,11 @@ function MenuItemCard({ item, onAdd, shopId }) {
         <p className="muted">{item.description}</p>
         <p className="price">RM {item.price.toFixed(2)}</p>
         <button disabled={!item.available} onClick={() => onAdd(item)}>
-          {item.available ? 'Add to cart' : 'Sold out'}
+          {item.available ? "Add to cart" : "Sold out"}
         </button>
       </div>
     </article>
-  )
+  );
 }
 
-export default MenuItemCard
+export default MenuItemCard;

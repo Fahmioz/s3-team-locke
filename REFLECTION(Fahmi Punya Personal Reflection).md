@@ -22,3 +22,29 @@ The orders collection is top-level because orders belong to users and need to be
 3. Your personal feature: which Firestore path and fields hold its data, and which line of your code reads it?
 My personal feature is category filtering, so the category value is stored in each menu document at `vendors/{vendorId}/menu/{itemId}` under the `category` field. The live filtered query is created in `src/services/vendors.js` with `query(menuRef, where('category', '==', category))`. When “All” is selected, the query uses the full menu collection instead.
 
+# Week 7 reflection
+
+1. Copy one rule from your `firestore.rules` (the order or the menu rule) and explain it line by line: who is allowed, and which condition stops everyone else.
+
+The order create rule in our `firestore.rules` is: `allow create: if signedIn() && request.resource.data.studentUid == request.auth.uid && request.resource.data.status == 'Received' && request.resource.data.vendorOwnerUid == vendorOwner(request.resource.data.vendorId);`. The `signedIn()` condition means only a logged-in user can even try to create an order, so anonymous writes are rejected immediately. The `studentUid == request.auth.uid` condition means the order must belong to the account that is sending it, so a student cannot create fake orders in another student's name. The `status == 'Received'` condition stops anyone creating an order that pretends to already be `Preparing` or `Collected`. The last condition calls the `vendorOwner()` helper, which reads the vendor document and returns its `ownerUid`, so `vendorOwnerUid` on the order must match the real owner of that stall. All four conditions must be true together, and if any one fails Firestore returns `permission-denied` before anything is written.
+
+2. For users, vendors, menu and orders: who can read and who can write each one, according to your rules?
+
+The rules now decide access for every collection instead of letting any signed-in user do anything. Students can only fully control their own account document and their own orders, vendors can only manage their own stall and its menu, and only an admin can approve shops, delete accounts or shops, and change another user's role. The table below summarises who can read and write each path under our published rules.
+
+| Path | Who can read | Who can write |
+|---|---|---|
+| `users/{uid}` | The user themselves, or an admin | Create: only yourself, with `role == 'student'`. Update: yourself (role unchanged) or admin. Delete: admin only |
+| `users/{uid}/favourites/{favId}` | Only that user | Only that user |
+| `vendors/{vendorId}` | Anyone if `approved == true`; otherwise the owner or an admin | Create: admin, or a signed-in user as owner with `approved == false`. Update: admin, or owner keeping `approved` and `ownerUid` unchanged. Delete: admin only |
+| `vendors/{vendorId}/menu/{itemId}` | Anyone | Admin, or the stall owner (`vendorOwner(vendorId) == request.auth.uid`) |
+| `orders/{orderId}` | Signed-in student who placed it, the vendor owner, or admin | Create: signed-in student with `status == 'Received'` and correct `vendorOwnerUid`. Update: vendor (status only), student (pickup time only, while `Received`), or admin. Delete: student, own order, while `Received` only |
+
+3. Why is hiding the vendor buttons in React not enough to stop a student changing a menu price? What actually stops it?
+
+Hiding a button in React only changes what the page looks like, because all of the app code still runs in the student's own browser. A student can open the browser console with F12 and call Firestore directly with the same SDK and their own login, completely bypassing the dashboard UI and its buttons. What actually stops them is the Firestore security rules, which Google checks on the server for every single request before any data is read or written. For a menu item, the write rule only passes if the requester is an admin or their uid matches the `ownerUid` stored on the vendor document, so a student's `updateDoc` on price fails with `permission-denied`. The `RoleRoute` guard and hidden links are only there to make the UI tidy and guide users to the right pages; they are not security by themselves.
+
+## Week 7 screenshots (docs/m2/)
+
+Captured from my own shop (404 Kafe) and my own Firebase project (`s3-team-locke`); see `docs/m2/README-screenshots-needed.md` for how each Rules Playground simulation was set up.
+

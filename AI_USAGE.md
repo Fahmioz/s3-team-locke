@@ -7,10 +7,10 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 ## Milestone 1
 **Owner:** 2414551 (Setup Lead)
 
-- **Tool(s):** 
-- **What I asked for:** 
-- **What I kept, changed or rejected, and why:** 
-- **One thing the AI got wrong and how I fixed it:**
+- **Tool(s):** OpenCode
+- **What I asked for:** Help setting up the group project
+- **What I kept, changed or rejected, and why:**  I kept the Week 6 base code as the starting point for the group project.
+- **One thing the AI got wrong and how I fixed it:** none
 
 ## Milestone 2
 **Owner:** 2413839
@@ -31,8 +31,15 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 ## Milestone 4
 **Owner:** 2414551 (Setup Lead)
 
+- **Tool(s):** OpenCode
+- **What I asked for:** Help with group setup tasks, Week 7 roles integration, and Week 8 performance, tests and Hosting deploy.
+- **What I kept, changed or rejected, and why:** Kept my teammate's Week 7 code and the lab tests/deploy approach. Rejected an early rules/Hosting deploy and rolled it back until Week 8.
+- **One thing the AI got wrong and how I fixed it:** It ran a command in the wrong folder (system32) , nothing changed, so we re-ran it in the repo.
+
+## Milestone 5
+**Owner:** 
+
 - **Tool(s):** 
 - **What I asked for:** 
 - **What I kept, changed or rejected, and why:** 
 - **One thing the AI got wrong and how I fixed it:**
-

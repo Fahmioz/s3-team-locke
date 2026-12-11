@@ -46,3 +46,11 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - **What I asked for:** Help building the Favourites feature (Feature 9) for Milestone 2. I asked for the Firestore security rules, the React UI for a toggle button, and how to structure the data so it works across all shops.
 - **What I kept, changed or rejected, and why:** I kept the Firestore subcollection structure (`users/{uid}/favourites`) and the security rule that restricts read/write access to the logged-in user. I changed the UI design from emojis to standard text characters (`♥` / `♡`) for a more minimalistic look. 
 - **One thing the AI got wrong and how I fixed it:** The AI initially suggested using `useParams` to get the `shopId` from the URL, which caused a "Failed to resolve import" error. I fixed this by manually passing the `shopId` as a prop through the component chain.
+
+## Week 7
+**Owner:** 2414551
+
+- **Tool(s):** OpenCode (AI coding assistant) and the Firebase CLI
+- **What I asked for:** Checked the group setup tasks against the code (untrack `.env.local`/`node_modules`/`dist`, README members table, protect `main`), removed the category filter feature, checked the current code against the Week 6 and Week 7 lab sheets, and synced my branch with the Week 7 code merged to `main`.
+- **What I kept, changed or rejected, and why:** I kept the Week 7 roles, vendor dashboard, admin approval and security rules code merged from my teammate's PR instead of rewriting it, and verified the app still builds. I rejected deploying the merged rules and Hosting mid-task when I stopped it, and rolled the deployed rules back to the previously published set.
+- **One thing the AI got wrong and how I fixed it:** The AI ran a revert command in the wrong working directory, so nothing was changed and it had to be re-run in the repo folder. Branch switching in GitHub Desktop also discarded in-progress edits twice, which we fixed by settling on one branch and re-applying them.

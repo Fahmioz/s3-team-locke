@@ -23,7 +23,7 @@ function VendorOrders({ ownerUid }) {
                 {order.studentName} · {order.pickupTime}
               </p>
               <p className="muted">
-                {order.items.map((i) => `${i.qty}× $ {i.name}`).join(", ")}
+                {order.items.map((i) => `${i.qty}× ${i.name}`).join(", ")}
               </p>
               <p className="tag">{order.status}</p>
               {next && (

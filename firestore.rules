@@ -29,6 +29,11 @@ service cloud.firestore {
       ).data.ownerUid;
     }
 
+    // Lab name for the same helper, used by the category filter rules.
+    function shopOwner(shopId) {
+      return vendorOwner(shopId);
+    }
+
     // USERS
     match /users/{uid} {
       allow read: if isUser(uid) || isAdmin();
@@ -77,14 +82,17 @@ service cloud.firestore {
 
       allow delete: if isAdmin();
 
-      // MENU
+      // FEATURE: CATEGORY FILTER · OWNER 2414551
+      // The category field lives on every menu item under vendors/{shopId}/menu,
+      // so this works on every shop and is checked with shopOwner(shopId),
+      // never with a hard-coded uid.
       match /menu/{itemId} {
         allow read: if true;
 
         allow write: if isAdmin()
           || (
             signedIn()
-            && vendorOwner(vendorId) == request.auth.uid
+            && shopOwner(vendorId) == request.auth.uid
           );
       }
     }

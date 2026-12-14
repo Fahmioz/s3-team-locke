@@ -92,16 +92,20 @@ export async function seedDemoData(data) {
   vendors.forEach((vendor) => {
     const { menu, id, ...vendorData } = vendor;
     const vendorRef = doc(db, "vendors", id);
-    batch.set(vendorRef, {
-      ...vendorData,
-      approved: true,
-    });
+    batch.set(
+      vendorRef,
+      {
+        ...vendorData,
+        approved: true,
+      },
+      { merge: true },
+    );
     if (!Array.isArray(menu))
       throw new Error(`Vendor "${id}" has no menu array.`);
 
     menu.forEach((item) => {
       const { id: itemId, ...itemData } = item;
-      batch.set(doc(vendorRef, "menu", itemId), itemData);
+      batch.set(doc(vendorRef, "menu", itemId), itemData, { merge: true });
     });
   });
 

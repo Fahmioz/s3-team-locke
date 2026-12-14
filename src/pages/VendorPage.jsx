@@ -5,6 +5,7 @@ import MenuList from "../components/MenuList.jsx";
 import { Loading, ErrorMessage } from "../components/Status.jsx";
 import CategoryFilter from "../features/category-filter/CategoryFilter.jsx";
 import { useCategoryFilter } from "../features/category-filter/useCategoryFilter.js";
+import { PromoBanner } from "../features/promos/index.js";
 
 function VendorPage() {
   const { id } = useParams();
@@ -49,6 +50,7 @@ function VendorPage() {
       <p className="muted">
         {vendor.location} · {vendor.openHours}
       </p>
+      <PromoBanner shopId={vendor.id} />
       <CategoryFilter
         shopId={vendor.id}
         categories={categories}

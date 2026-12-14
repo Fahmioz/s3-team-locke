@@ -159,5 +159,35 @@ service cloud.firestore {
         && resource.data.studentUid == request.auth.uid
         && resource.data.status == 'Received';
     }
+
+    // FEATURE: PROMOTIONS · OWNER 2410493
+    // Signed-in users can read promos; shop owners/admins manage them; students can only increment publicUsedCount by +1 on active promos during checkout.
+    match /promos/{promoId} {
+      allow read: if signedIn();
+
+      allow create: if isAdmin()
+        || (
+          signedIn()
+          && shopOwner(request.resource.data.shopId) == request.auth.uid
+        );
+
+      allow update: if isAdmin()
+        || (
+          signedIn()
+          && shopOwner(resource.data.shopId) == request.auth.uid
+        )
+        || (
+          signedIn()
+          && resource.data.active == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['publicUsedCount'])
+          && request.resource.data.publicUsedCount == resource.data.publicUsedCount + 1
+        );
+
+      allow delete: if isAdmin()
+        || (
+          signedIn()
+          && shopOwner(resource.data.shopId) == request.auth.uid
+        );
+    }
   }
 }

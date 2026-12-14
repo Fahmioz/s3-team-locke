@@ -56,3 +56,30 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - **What I asked for:** Help with the featue: Queue Estimator
 - **What I kept, changed or rejected, and why:** I kept the suggested queue calculation logic, React components and custom hooks and the Firestore security rules
 - **One thing the AI got wrong and how I fixed it:** The tests for queue calculation had two errors at first because the expected order of timestamps did not match the sorting logic. I corrected the timestamp so that older orders appears first. After fizing, all tests passed.
+
+## Milestone 7
+
+**Owner:** 2410493
+
+- **Tool(s):** Gemini, Claude
+- **What I asked for:** Help setting up the Firestore rules, promo validation helpers, duplicate-code prevention, and component structure for my Promotions feature (`src/features/promos/`).
+- **What I kept, changed or rejected, and why:**
+  - **What I kept:** I kept the top-level `promos` collection structure (`shopId`, `code`, `discountType`, `discountValue`, `minSpend`, `active`), the discount calculation helper (`calculateDiscount`), and strict vendor isolation (`promo.shopId === shopId`) so a voucher from one vendor cannot be applied to another vendor's items.
+  - **What I changed (added total limit, 1-use-per-person guard, exact VIP voucher counts, and duplicate-code prevention):**
+    - The initial AI validation helper only checked `active` and `minSpend`, allowing a single student to repeatedly redeem a limited promo. I updated the logic (`description`, `maxUses`, and `grantedVouchers: [{ email, uses }]`) so non-VIP students are limited to 1 use per person up to the public `maxUses` cap, while VIP students can redeem up to their exact granted voucher count.
+    - Added case-insensitive duplicate promo code checks (`.trim().toUpperCase()`) in both `PromoManager.jsx` and `createPromo()` in `usePromos.js` so vendors cannot create duplicate codes within the same shop.
+    - Restricted student write access on `/promos/{promoId}` in `firestore.rules` so students can **only** atomically increment `publicUsedCount` by `+1` on active promos during checkout, keeping all other promo fields strictly vendor/admin-write-only without exposing other students' private `/orders`:
+      ```javascript
+      allow update: if isAdmin()
+        || (signedIn() && shopOwner(resource.data.shopId) == request.auth.uid)
+        || (
+          signedIn()
+          && resource.data.active == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['publicUsedCount'])
+          && request.resource.data.publicUsedCount == resource.data.publicUsedCount + 1
+        );
+      ```
+  - **What I rejected:** I rejected allowing students general write/update access to `promos` or client-side-only duplicate checks, enforcing both Firestore-level duplicate queries and field-level `affectedKeys()` rules instead.
+- **One thing the AI got wrong and how I fixed it:** In `firestore.rules`, the AI treated `shopOwner(shopId)` as returning a boolean (`true`/`false`), whereas in our project's `firestore.rules` `shopOwner(shopId)` returns the vendor's `ownerUid` string. I fixed the rule by explicitly comparing it to `request.auth.uid`:
+  - *AI's version (caused rule failure):* `allow create: if signedIn() && shopOwner(request.resource.data.shopId);`
+  - *My fix:* `allow create: if signedIn() && shopOwner(request.resource.data.shopId) == request.auth.uid;`

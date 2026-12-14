@@ -1,0 +1,351 @@
+/* Feature: promos · Owner: 2410493 */
+
+.promo-section {
+  margin-top: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.promo-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+
+.promo-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-top: 0.5rem;
+  align-items: end;
+}
+
+.promo-form-grid--2col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.promo-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.promo-field label {
+  display: block;
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.promo-field input,
+.promo-field select {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.promo-form-row {
+  display: grid;
+  grid-template-columns: 1fr 110px;
+  gap: 0.5rem;
+}
+
+/* Vendor Promo Cards */
+.promo-list {
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0 0;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.promo-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  background: #ffffff;
+  transition: border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.promo-card--inactive {
+  opacity: 0.65;
+  background: #f8fafc;
+}
+
+.promo-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.promo-code-badge {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  border: 1px dashed #94a3b8;
+  margin-right: 0.5rem;
+}
+
+.promo-discount-label {
+  font-weight: 600;
+  color: #15803d;
+}
+
+.promo-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.promo-actions .btn {
+  width: auto;
+  margin: 0;
+}
+
+.promo-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.promo-btn-secondary {
+  background: #f1f5f9;
+  color: #1e293b;
+  border: 1px solid #cbd5e1;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.82rem;
+}
+
+.promo-btn-secondary:hover {
+  background: #e2e8f0;
+}
+
+.promo-btn-vip {
+  background: linear-gradient(135deg, #fde047 0%, #facc15 100%);
+  color: #422006;
+  border: 1px solid #eab308;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(202, 138, 4, 0.25);
+}
+
+.promo-btn-vip:hover {
+  background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+}
+
+.promo-btn-danger {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.82rem;
+}
+
+.promo-btn-danger:hover {
+  background: #fecaca;
+}
+
+/* Progress Bar */
+.promo-progress-wrap {
+  margin-top: 0.65rem;
+}
+
+.promo-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: #64748b;
+  margin-bottom: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.promo-progress-track {
+  width: 100%;
+  height: 6px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.promo-progress-fill {
+  height: 100%;
+  background: #22c55e;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.promo-progress-fill--warn {
+  background: #f59e0b;
+}
+
+.promo-progress-fill--full {
+  background: #ef4444;
+}
+
+/* Collapsible VIP Drawer */
+.promo-vip-drawer {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed #cbd5e1;
+}
+
+.promo-vip-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.promo-vip-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+
+.promo-vip-remove {
+  border: none;
+  background: transparent;
+  color: #92400e;
+  cursor: pointer;
+  font-weight: 700;
+  padding: 0 0.15rem;
+}
+
+/* Student Shop Coupon Banner */
+.promo-banner {
+  margin: 0.85rem 0 1.15rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+  border: 1px solid #86efac;
+}
+
+.promo-banner-strip {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+  margin-top: 0.55rem;
+  scroll-snap-type: x mandatory;
+}
+
+.promo-ticket {
+  flex: 0 0 auto;
+  min-width: 220px;
+  max-width: 280px;
+  scroll-snap-align: start;
+  text-align: left;
+  border: 1.5px dashed #16a34a;
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 0.65rem 0.85rem;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.promo-ticket:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(22, 163, 74, 0.12);
+}
+
+.promo-ticket--vip {
+  border-color: #d97706;
+  background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+}
+
+.promo-ticket-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.promo-vip-ribbon {
+  display: inline-block;
+  margin-top: 0.35rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #b45309;
+  background: #fef3c7;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+}
+
+.promo-copy-tag {
+  display: inline-block;
+  margin-top: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #15803d;
+}
+
+/* Cart Promo Checkout Box */
+.promo-cart-box {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+.promo-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.45rem 0 0.6rem;
+}
+
+.promo-chip {
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid #16a34a;
+  background: #f0fdf4;
+  color: #166534;
+  cursor: pointer;
+}
+
+.promo-chip--active {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.promo-input-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.promo-applied-card {
+  margin-top: 0.65rem;
+  padding: 0.6rem 0.8rem;
+  background: #ecfdf5;
+  border: 1px solid #6ee7b7;
+  border-radius: 8px;
+  color: #065f46;
+  font-variant-numeric: tabular-nums;
+}
+
+.promo-applied-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}

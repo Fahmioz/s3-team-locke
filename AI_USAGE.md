@@ -37,6 +37,14 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - **One thing the AI got wrong and how I fixed it:** It ran a command in the wrong folder (system32) , nothing changed, so we re-ran it in the repo.
 
 ## Milestone 5
+**Owner:** 2414551 (Setup Lead)
+
+- **Tool(s):** OpenCode
+- **What I asked for:** Help building my individual feature (filter category)
+- **What I kept, changed or rejected, and why:** I kept the pure `filterByCategory` function and the sorted category list, but moved them out of `src/features.js` into `src/features/category-filter/` with a header comment on every file. 
+- **One thing the AI got wrong and how I fixed it:** Nonee
+
+## Milestone 6
 **Owner:** 
 
 - **Tool(s):** 

@@ -1,31 +1,26 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link, useParams } from "react-router";
 import { useVendor } from "../hooks/useVendor.js";
 import MenuList from "../components/MenuList.jsx";
 import { Loading, ErrorMessage } from "../components/Status.jsx";
-import { filterByCategory } from "../features.js";
+import CategoryFilter from "../features/category-filter/CategoryFilter.jsx";
+import { useCategoryFilter } from "../features/category-filter/useCategoryFilter.js";
 
 function VendorPage() {
   const { id } = useParams();
   const { vendor, menu, loading, error } = useVendor(id);
-  const [selectedCategory, setSelectedCategory] = useState("All");
-
-  const categories = useMemo(
-    () => [...new Set(menu.map((item) => item.category).filter(Boolean))].sort(),
-    [menu],
-  );
-  // If the selected category does not exist at this vendor, fall back to All.
-  const activeCategory = categories.includes(selectedCategory) ? selectedCategory : "All";
+  const { categories, activeCategory, filteredItems, selectCategory } =
+    useCategoryFilter(id, menu);
 
   const items = useMemo(
     () =>
-      filterByCategory(menu, activeCategory).map((item) => ({
+      filteredItems.map((item) => ({
         ...item,
         vendorId: id,
         vendorName: vendor?.name,
         vendorOwnerUid: vendor?.ownerUid ?? null,
       })),
-    [menu, activeCategory, id, vendor],
+    [filteredItems, id, vendor],
   );
 
   if (loading) return <Loading />;
@@ -54,18 +49,12 @@ function VendorPage() {
       <p className="muted">
         {vendor.location} · {vendor.openHours}
       </p>
-      <div className="category-filters">
-        {["All", ...categories].map((category) => (
-          <button
-            key={category}
-            type="button"
-            className={`category-filter${activeCategory === category ? " active" : ""}`}
-            onClick={() => setSelectedCategory(category)}
-          >
-            {category}
-          </button>
-        ))}
-      </div>
+      <CategoryFilter
+        shopId={vendor.id}
+        categories={categories}
+        activeCategory={activeCategory}
+        onSelect={selectCategory}
+      />
       <MenuList items={items} shopId={vendor.id} />
     </section>
   );

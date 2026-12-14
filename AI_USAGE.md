@@ -81,5 +81,14 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
       ```
   - **What I rejected:** I rejected allowing students general write/update access to `promos` or client-side-only duplicate checks, enforcing both Firestore-level duplicate queries and field-level `affectedKeys()` rules instead.
 - **One thing the AI got wrong and how I fixed it:** In `firestore.rules`, the AI treated `shopOwner(shopId)` as returning a boolean (`true`/`false`), whereas in our project's `firestore.rules` `shopOwner(shopId)` returns the vendor's `ownerUid` string. I fixed the rule by explicitly comparing it to `request.auth.uid`:
-  - *AI's version (caused rule failure):* `allow create: if signedIn() && shopOwner(request.resource.data.shopId);`
-  - *My fix:* `allow create: if signedIn() && shopOwner(request.resource.data.shopId) == request.auth.uid;`
+  - _AI's version (caused rule failure):_ `allow create: if signedIn() && shopOwner(request.resource.data.shopId);`
+  - _My fix:_ `allow create: if signedIn() && shopOwner(request.resource.data.shopId) == request.auth.uid;`
+
+  ## Milestone 8
+
+  **Owner:** 2411601
+
+- **Tool(s):** Qwen AI
+- **What I asked for:** Help with the featue: Ratings and review
+- **What I kept, changed or rejected, and why:** I kept the suggested ratings and reviews test playground
+- **One thing the AI got wrong and how I fixed it:** The typical like capital C in "Collection" makes the files unable to run. I need to overlook it.

@@ -191,3 +191,20 @@ service cloud.firestore {
     }
   }
 }
+
+// Feature: Ratings and reviews | Owner: 2411601 
+match /reviews/{orderId} {
+  // Everyone can read reviews
+  allow read: if true;
+  
+  // Only the authenticated student can create a review, 
+  // and the document ID must match the orderId in the data (enforces 1 per order)
+  allow create: if request.auth != null 
+    && request.auth.uid == request.resource.data.userId
+    && request.resource.data.orderId == orderId
+    && request.resource.data.rating >= 1 
+    && request.resource.data.rating <= 5;
+    
+  // Reviews cannot be changed or deleted once submitted
+  allow update, delete: if false;
+}

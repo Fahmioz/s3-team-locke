@@ -189,5 +189,16 @@ service cloud.firestore {
           && shopOwner(resource.data.shopId) == request.auth.uid
         );
     }
+
+        // FEATURE: RATINGS AND REVIEWS · OWNER 2411601
+    match /reviews/{orderId} {
+      allow read: if true; // Everyone can see reviews
+      allow create: if signedIn() 
+        && request.resource.data.userId == request.auth.uid 
+        && get(/databases/$(database)/documents/orders/$(orderId)).data.studentUid == request.auth.uid
+        && get(/databases/$(database)/documents/orders/$(orderId)).data.status == 'Collected';
+      allow update, delete: if false; // Reviews are permanent
+    }
   }
 }
+

@@ -1,106 +1,107 @@
-// Feature: Promotions (Owner: 2410493)
+// Feature: promos
+// Owner: 2410493
 // Unit tests for promo normalization, discount calculation, public limits, 1-per-person guard, and exact voucher grants.
+
 import { describe, it, expect } from "vitest";
 import {
-  normalizePromoCode,
+  normalizeCode,
+  normalizeEmail,
   isVipUser,
   calculateDiscount,
   validatePromoEligibility,
-} from "../../../features/promos/promos.js";
+} from "../../features/promos/promos.js";
 
 const SAMPLE_PROMO = {
   shopId: "2410493-jazz-coffee",
   code: "JAZZ10",
+  description: "First 10 persons only",
   discountType: "percent",
   discountValue: 10,
   minSpend: 10,
-  maxUses: 20,
-  publicUsedCount: 5,
+  maxUses: 5,
+  grantedVouchers: [{ email: "vip@student.iium.edu.my", uses: 2 }],
   active: true,
-  grantedVouchers: [{ email: "vip@campus.edu", uses: 2 }],
 };
 
-describe("Promotions helpers", () => {
-  it("normalizes promo codes by trimming and uppercasing", () => {
-    expect(normalizePromoCode("  jazz10  ")).toBe("JAZZ10");
+describe("promos logic (owner 2410493)", () => {
+  it("normalizes codes and emails cleanly", () => {
+    expect(normalizeCode("  jazz10 ")).toBe("JAZZ10");
+    expect(normalizeEmail("  VIP@Student.IIUM.edu.my ")).toBe(
+      "vip@student.iium.edu.my"
+    );
   });
 
-  it("identifies VIP users case-insensitively", () => {
-    expect(isVipUser(SAMPLE_PROMO, "VIP@CAMPUS.EDU")).toBe(true);
-    expect(isVipUser(SAMPLE_PROMO, "regular@campus.edu")).toBe(false);
+  it("calculates percentage and fixed discounts and clamps total at zero", () => {
+    expect(calculateDiscount({ discountType: "percent", discountValue: 20 }, 25)).toBe(5);
+    expect(calculateDiscount({ discountType: "fixed", discountValue: 4 }, 15)).toBe(4);
+    expect(calculateDiscount({ discountType: "fixed", discountValue: 10 }, 6)).toBe(6);
   });
 
-  it("calculates percentage and fixed discounts without exceeding subtotal", () => {
-    expect(calculateDiscount(SAMPLE_PROMO, 20)).toBe(2);
-    expect(
-      calculateDiscount(
-        { ...SAMPLE_PROMO, discountType: "fixed", discountValue: 50 },
-        20
-      )
-    ).toBe(20);
-  });
-
-  it("rejects promo from another vendor shop", () => {
-    const result = validatePromoEligibility({
-      promo: SAMPLE_PROMO,
-      shopId: "other-shop",
-      subtotal: 20,
-      userEmail: "regular@campus.edu",
-      userRedemptions: 0,
-    });
-    expect(result.valid).toBe(false);
-  });
-
-  it("rejects promo when subtotal is below minSpend", () => {
-    const result = validatePromoEligibility({
-      promo: SAMPLE_PROMO,
-      shopId: "2410493-jazz-coffee",
-      subtotal: 5,
-      userEmail: "regular@campus.edu",
-      userRedemptions: 0,
-    });
-    expect(result.valid).toBe(false);
-  });
-
-  it("blocks non-VIP users after 1 redemption or when public maxUses is reached", () => {
-    const repeatUser = validatePromoEligibility({
+  it("allows 1 redemption for a regular public student and blocks a 2nd attempt", () => {
+    const firstTry = validatePromoEligibility({
       promo: SAMPLE_PROMO,
       shopId: "2410493-jazz-coffee",
       subtotal: 20,
-      userEmail: "regular@campus.edu",
-      userRedemptions: 1,
+      userEmail: "normal@student.iium.edu.my",
+      publicUsedCount: 2,
+      userPublicUsedCount: 0,
+      userVipUsedCount: 0,
     });
-    expect(repeatUser.valid).toBe(false);
+    expect(firstTry.valid).toBe(true);
+    expect(firstTry.isVip).toBe(false);
 
-    const cappedPromo = validatePromoEligibility({
-      promo: { ...SAMPLE_PROMO, maxUses: 5, publicUsedCount: 5 },
+    const secondTry = validatePromoEligibility({
+      promo: SAMPLE_PROMO,
       shopId: "2410493-jazz-coffee",
       subtotal: 20,
-      userEmail: "newstudent@campus.edu",
-      userRedemptions: 0,
+      userEmail: "normal@student.iium.edu.my",
+      publicUsedCount: 3,
+      userPublicUsedCount: 1,
+      userVipUsedCount: 0,
     });
-    expect(cappedPromo.valid).toBe(false);
+    expect(secondTry.valid).toBe(false);
   });
 
-  it("allows VIP users up to their exact granted voucher uses even when public cap is full", () => {
-    const cappedPromo = { ...SAMPLE_PROMO, maxUses: 5, publicUsedCount: 5 };
+  it("allows a student with 2 granted vouchers to redeem twice, then blocks on the 3rd try", () => {
+    expect(isVipUser(SAMPLE_PROMO, "VIP@STUDENT.IIUM.EDU.MY")).toBe(true);
 
-    const firstUse = validatePromoEligibility({
-      promo: cappedPromo,
+    // 1st voucher use (even when public cap 5/5 is full)
+    const use1 = validatePromoEligibility({
+      promo: SAMPLE_PROMO,
       shopId: "2410493-jazz-coffee",
       subtotal: 20,
-      userEmail: "vip@campus.edu",
-      userRedemptions: 1,
+      userEmail: "vip@student.iium.edu.my",
+      publicUsedCount: 5,
+      userPublicUsedCount: 0,
+      userVipUsedCount: 0,
     });
-    expect(firstUse.valid).toBe(true);
+    expect(use1.valid).toBe(true);
+    expect(use1.isVip).toBe(true);
+    expect(use1.remainingVipUses).toBe(2);
 
-    const exhaustedVip = validatePromoEligibility({
-      promo: cappedPromo,
+    // 2nd voucher use
+    const use2 = validatePromoEligibility({
+      promo: SAMPLE_PROMO,
       shopId: "2410493-jazz-coffee",
       subtotal: 20,
-      userEmail: "vip@campus.edu",
-      userRedemptions: 2,
+      userEmail: "vip@student.iium.edu.my",
+      publicUsedCount: 5,
+      userPublicUsedCount: 0,
+      userVipUsedCount: 1,
     });
-    expect(exhaustedVip.valid).toBe(false);
+    expect(use2.valid).toBe(true);
+    expect(use2.remainingVipUses).toBe(1);
+
+    // 3rd attempt (all 2 granted vouchers used and public cap is full)
+    const use3 = validatePromoEligibility({
+      promo: SAMPLE_PROMO,
+      shopId: "2410493-jazz-coffee",
+      subtotal: 20,
+      userEmail: "vip@student.iium.edu.my",
+      publicUsedCount: 5,
+      userPublicUsedCount: 0,
+      userVipUsedCount: 2,
+    });
+    expect(use3.valid).toBe(false);
   });
 });

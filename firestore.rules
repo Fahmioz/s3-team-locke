@@ -95,25 +95,6 @@ service cloud.firestore {
             && shopOwner(vendorId) == request.auth.uid
           );
       }
-
-      // Feature: Queue Estimator
-      // Owner: 2415935
-      // Students can only read queue estimates
-      // Vendors can read and write (for their own shop)
-      // Admins can access all
-      match /queueEstimates/{orderId} {
-          allow read: if signedIn()
-            && (
-              resource.data.studentUid == request.auth.uid
-              || vendorOwner(vendorId) == request.auth.uid
-              || isAdmin()
-            );
-          allow write: if signedIn()
-            && (
-              vendorOwner(vendorId) == request.auth.uid
-              || isAdmin()
-            );
-        }
     }
 
     // ORDERS

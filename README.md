@@ -17,6 +17,11 @@
 | 2415935 | Member | Lim Chinese Muslim Restaurant | Queue estimator (`2415935-chinese-restaurant`)     | `shop-2415935`    | `src/features/queue-estimator`     |
 | 2410493 | Member | Jazz Coffee                   | Promotions (`2410493-jazz-coffee`)                 | `shop-2410493`    | `src/features/promos/`             |
 | 2413839 | Member | The Savory Bakery             | Favourites (`2413839-my-restaurant`)               | `shop-2413839`    | `src/features/favourites`          |
+
+**v1.0 submission status**
+
+- 2413839 — Favourites button submitted; Favourites page/route, `docs/features/favourites/`, and the Savory Bakery shop `ownerUid`: **not submitted by 2413839**.
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

@@ -180,7 +180,7 @@
       "isOpen": true,
       "menu": [
         {
-          "id": "1601-Set-A",
+          "id": "2411601-Set-A",
           "name": "Ayam Gepuk Set A",
           "price": 9.9,
           "category": "Main Dish",
@@ -188,7 +188,7 @@
           "available": true
         },
         {
-          "id": "1601-Set-B",
+          "id": "2411601-Set-B",
           "name": "Ayam Gepuk Set B",
           "price": 11.9,
           "category": "Main Dish",
@@ -196,7 +196,7 @@
           "available": true
         },
         {
-          "id": "1601-Set-C",
+          "id": "2411601-Set-C",
           "name": "Ayam Gepuk Set C",
           "price": 14.9,
           "category": "Main Dish",
@@ -204,7 +204,7 @@
           "available": true
         },
         {
-          "id": "1601-Telur-Mata",
+          "id": "2411601-Telur-Mata",
           "name": "Telur Mata",
           "price": 2.0,
           "category": "Add Ons",
@@ -212,12 +212,36 @@
           "available": true
         },
         {
-          "id": "1601-Kangkung-Goreng",
+          "id": "2411601-Kangkung-Goreng",
           "name": "Kangkung Goreng",
           "price": 2.0,
           "category": "Add Ons",
           "popular": true,
           "available": false
+        },
+        {
+          "id": "2411601-Ayam-Goreng-Bumbu",
+          "name": "Ayam Goreng Bumbu",
+          "price": 6.0,
+          "category": "Add Ons",
+          "popular": false,
+          "available": true
+        },
+        {
+          "id": "2411601-Kubis-Goreng",
+          "name": "Kubis Goreng",
+          "price": 2.0,
+          "category": "Add Ons",
+          "popular": false,
+          "available": true
+        },
+        {
+          "id": "2411601-Refill-Drinks",
+          "name": "Refill Drinks",
+          "price": 3.0,
+          "category": "Drinks",
+          "popular": false,
+          "available": true
         }
       ]
     },

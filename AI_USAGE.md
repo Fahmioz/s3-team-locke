@@ -84,9 +84,9 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
   - _AI's version (caused rule failure):_ `allow create: if signedIn() && shopOwner(request.resource.data.shopId);`
   - _My fix:_ `allow create: if signedIn() && shopOwner(request.resource.data.shopId) == request.auth.uid;`
 
-  ## Milestone 8
+## Milestone 8
 
-  **Owner:** 2411601
+**Owner:** 2411601
 
 - **Tool(s):** Qwen AI
 - **What I asked for:** Help with the featue: Ratings and review

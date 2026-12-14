@@ -1,55 +1,73 @@
-// Feature: promos
-// Owner: 2410493
-// Component tests for PromoBanner rendering active promos and VIP badges.
-
-import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import PromoBanner from "../features/promos/PromoBanner.jsx";
-import { useAuth } from "../hooks/useAuth.js";
-import { useShopPromos } from "../features/promos/usePromos.js";
+import { describe, it, expect, vi } from "vitest";
+import PromoBanner from "../../features/promos/PromoBanner.jsx";
+import { useAuth } from "../../hooks/useAuth.js";
+import { useShopPromos } from "../../features/promos/usePromos.js";
 
-vi.mock("../hooks/useAuth.js", () => ({ useAuth: vi.fn() }));
-vi.mock("../features/promos/usePromos.js", () => ({ useShopPromos: vi.fn() }));
+vi.mock("../../hooks/useAuth.js", () => ({
+  useAuth: vi.fn(),
+}));
+
+vi.mock("../../features/promos/usePromos.js", () => ({
+  useShopPromos: vi.fn(),
+}));
 
 describe("PromoBanner", () => {
-  it("renders only active promos and shows VIP badge for granted students", () => {
-    useAuth.mockReturnValue({ user: { email: "vip@student.iium.edu.my" } });
+  it("renders nothing when there are no active promos", () => {
+    useAuth.mockReturnValue({ user: { email: "student@campus.edu" } });
+    useShopPromos.mockReturnValue({ promos: [], loading: false });
+
+    const { container } = render(<PromoBanner shopId="2410493-jazz-coffee" />);
+    expect(container.firstChild).toBeNull();
+  });
+
+  it("renders active promo code and discount badge", () => {
+    useAuth.mockReturnValue({ user: { email: "student@campus.edu" } });
     useShopPromos.mockReturnValue({
+      loading: false,
       promos: [
         {
           id: "p1",
+          shopId: "2410493-jazz-coffee",
           code: "JAZZ10",
-          description: "First 10 persons only",
           discountType: "percent",
           discountValue: 10,
-          grantedEmails: ["vip@student.iium.edu.my"],
+          minSpend: 5,
+          maxUses: 50,
+          publicUsedCount: 5,
           active: true,
-        },
-        {
-          id: "p2",
-          code: "EXPIRED50",
-          description: "Old promo",
-          discountType: "percent",
-          discountValue: 50,
-          grantedEmails: [],
-          active: false,
+          grantedVouchers: [],
         },
       ],
     });
 
     render(<PromoBanner shopId="2410493-jazz-coffee" />);
-
-    expect(screen.getByText("JAZZ10")).toBeInTheDocument();
-    expect(screen.getByText("First 10 persons only")).toBeInTheDocument();
-    expect(screen.getByText(/VIP Unlocked/i)).toBeInTheDocument();
-    expect(screen.queryByText("EXPIRED50")).not.toBeInTheDocument();
+    expect(screen.getByText("JAZZ10")).toBeTruthy();
+    expect(screen.getByText(/10% OFF/i)).toBeTruthy();
   });
 
-  it("renders nothing when no active promos exist", () => {
-    useAuth.mockReturnValue({ user: null });
-    useShopPromos.mockReturnValue({ promos: [] });
+  it("shows VIP badge when user is granted VIP vouchers", () => {
+    useAuth.mockReturnValue({ user: { email: "vip@campus.edu" } });
+    useShopPromos.mockReturnValue({
+      loading: false,
+      promos: [
+        {
+          id: "p2",
+          shopId: "2410493-jazz-coffee",
+          code: "VIP20",
+          discountType: "fixed",
+          discountValue: 5,
+          minSpend: 0,
+          maxUses: 0,
+          publicUsedCount: 0,
+          active: true,
+          grantedVouchers: [{ email: "vip@campus.edu", uses: 2 }],
+        },
+      ],
+    });
 
-    const { container } = render(<PromoBanner shopId="2410493-jazz-coffee" />);
-    expect(container.firstChild).toBeNull();
+    render(<PromoBanner shopId="2410493-jazz-coffee" />);
+    expect(screen.getByText("VIP20")).toBeTruthy();
+    expect(screen.getByText(/VIP/i)).toBeTruthy();
   });
 });

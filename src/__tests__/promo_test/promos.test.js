@@ -6,7 +6,7 @@ import {
   isVipUser,
   calculateDiscount,
   validatePromoEligibility,
-} from "../../features/promos/promos.js";
+} from "../../../features/promos/promos.js";
 
 const SAMPLE_PROMO = {
   shopId: "2410493-jazz-coffee",

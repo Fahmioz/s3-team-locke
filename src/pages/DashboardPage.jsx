@@ -5,6 +5,7 @@ import { subscribeToMyVendor, setVendorOpen } from "../services/vendors.js";
 import VendorOrders from "../components/VendorOrders.jsx";
 import MenuManager from "../components/MenuManager.jsx";
 import { Loading } from "../components/Status.jsx";
+import QueueEstimator from "../features/queue-estimator/QueueEstimator.jsx";
 function DashboardPage() {
   const { user } = useAuth();
   const { data: vendor, loading } = useSubscription(subscribeToMyVendor, [
@@ -30,6 +31,7 @@ function DashboardPage() {
       </label>
       <VendorOrders ownerUid={user.uid} />
       <MenuManager vendorId={vendor.id} />
+      <QueueEstimator ownerUid={user.uid} vendorId={vendor.id} />
     </section>
   );
 }

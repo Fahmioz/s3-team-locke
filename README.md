@@ -20,8 +20,6 @@
 
 **v1.0 submission status**
 
-- 2413839 — Favourites button submitted; Favourites page/route, `docs/features/favourites/`, and the Savory Bakery shop `ownerUid`: **not submitted by 2413839**.
-
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

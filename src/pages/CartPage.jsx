@@ -5,18 +5,31 @@ import { useAuth } from '../hooks/useAuth.js'
 import { placeOrders } from '../services/orders.js'
 import CartItem from '../components/CartItem.jsx'
 import CheckoutForm from '../components/CheckoutForm.jsx'
+import { PromoInput, calculateDiscount } from '../features/promos/index.js'
 
 function CartPage() {
   const { cart, total, changeQty, removeFromCart, clearCart } = useCart()
   const { user } = useAuth()
   const navigate = useNavigate()
   const [error, setError] = useState('')
+  const [appliedPromo, setAppliedPromo] = useState(null)
+
+  const shopId = cart[0]?.item?.vendorId || ''
+  const discountAmount = appliedPromo ? appliedPromo.discountAmount : 0
+  const finalTotal = Number(Math.max(0, total - discountAmount).toFixed(2))
 
   async function handlePlaceOrder(details) {
     setError('')
     try {
-      await placeOrders(user, cart, details)
+      await placeOrders(user, cart, {
+        ...details,
+        promoCode: appliedPromo?.code || null,
+        discountAmount,
+        isVipPromo: Boolean(appliedPromo?.isVip),
+        finalTotal,
+      })
       clearCart()
+      setAppliedPromo(null)
       navigate('/orders')
     } catch (err) {
       setError(`Could not place the order: ${err.message}`)
@@ -49,7 +62,23 @@ function CartPage() {
               />
             ))}
           </ul>
-          <p className="cart-total">Total: RM {total.toFixed(2)}</p>
+          <PromoInput
+            shopId={shopId}
+            subtotal={total}
+            appliedPromo={appliedPromo}
+            onApplyPromo={setAppliedPromo}
+          />
+          <p className="cart-total">
+            {appliedPromo ? (
+              <>
+                Subtotal: RM {total.toFixed(2)} · Discount: -RM {discountAmount.toFixed(2)}
+                <br />
+                Total: RM {finalTotal.toFixed(2)}
+              </>
+            ) : (
+              <>Total: RM {total.toFixed(2)}</>
+            )}
+          </p>
         </div>
         <CheckoutForm onPlaceOrder={handlePlaceOrder} />
       </div>

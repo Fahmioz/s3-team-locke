@@ -1,0 +1,204 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // HELPER FUNCTIONS
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isUser(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function userDoc() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(userDoc())
+        && get(userDoc()).data.role == 'admin';
+    }
+
+    function vendorOwner(vendorId) {
+      return get(
+        /databases/$(database)/documents/vendors/$(vendorId)
+      ).data.ownerUid;
+    }
+
+    // Lab name for the same helper, used by the category filter rules.
+    function shopOwner(shopId) {
+      return vendorOwner(shopId);
+    }
+
+    // USERS
+    match /users/{uid} {
+      allow read: if isUser(uid) || isAdmin();
+
+      allow create: if isUser(uid)
+        && request.resource.data.role == 'student';
+
+      allow update: if isAdmin()
+        || (
+          isUser(uid)
+          && request.resource.data.role == resource.data.role
+        );
+
+      allow delete: if isAdmin();
+
+      // FEATURE: FAVOURITES · OWNER 2413839
+      match /favourites/{favId} {
+        allow read, write: if isUser(uid);
+      }
+    }
+
+    // VENDORS
+    match /vendors/{vendorId} {
+
+      allow read: if resource.data.approved == true
+        || isAdmin()
+        || (
+          signedIn()
+          && resource.data.ownerUid == request.auth.uid
+        );
+
+      allow create: if isAdmin()
+        || (
+          signedIn()
+          && request.resource.data.ownerUid == request.auth.uid
+          && request.resource.data.approved == false
+        );
+
+      allow update: if isAdmin()
+        || (
+          signedIn()
+          && resource.data.ownerUid == request.auth.uid
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.approved == resource.data.approved
+        );
+
+      allow delete: if isAdmin();
+
+      // FEATURE: CATEGORY FILTER · OWNER 2414551
+      // The category field lives on every menu item under vendors/{shopId}/menu,
+      // so this works on every shop and is checked with shopOwner(shopId),
+      // never with a hard-coded uid.
+      match /menu/{itemId} {
+        allow read: if true;
+
+        allow write: if isAdmin()
+          || (
+            signedIn()
+            && shopOwner(vendorId) == request.auth.uid
+          );
+      }
+
+      // Feature: Queue Estimator
+      // Owner: 2415935
+      // Students can only read queue estimates
+      // Vendors can read and write (for their own shop)
+      // Admins can access all
+      match /queueEstimates/{orderId} {
+          allow read: if signedIn()
+            && (
+              resource.data.studentUid == request.auth.uid
+              || vendorOwner(vendorId) == request.auth.uid
+              || isAdmin()
+            );
+          allow write: if signedIn()
+            && (
+              vendorOwner(vendorId) == request.auth.uid
+              || isAdmin()
+            );
+        }
+    }
+
+    // ORDERS
+    match /orders/{orderId} {
+
+      allow read: if signedIn()
+        && (
+          resource.data.studentUid == request.auth.uid
+          || resource.data.vendorOwnerUid == request.auth.uid
+          || isAdmin()
+        );
+
+      // Student creates own order
+      allow create: if signedIn()
+        && request.resource.data.studentUid == request.auth.uid
+        && request.resource.data.status == 'Received'
+        && request.resource.data.vendorOwnerUid
+          == vendorOwner(request.resource.data.vendorId);
+
+      // Vendor updates status, student updates pickup time
+      allow update: if signedIn()
+        && (
+          (
+            resource.data.vendorOwnerUid == request.auth.uid
+            && request.resource.data.diff(resource.data)
+              .affectedKeys().hasOnly(['status'])
+            && request.resource.data.status
+              in ['Received', 'Preparing', 'Ready', 'Collected']
+          )
+          ||
+          (
+            resource.data.studentUid == request.auth.uid
+            && resource.data.status == 'Received'
+            && request.resource.data.diff(resource.data)
+              .affectedKeys().hasOnly(['pickupTime'])
+          )
+          ||
+          isAdmin()
+        );
+
+      // Student deletes own order while still Received
+      allow delete: if signedIn()
+        && resource.data.studentUid == request.auth.uid
+        && resource.data.status == 'Received';
+    }
+
+    // FEATURE: PROMOTIONS · OWNER 2410493
+    // Signed-in users can read promos; shop owners/admins manage them; students can only increment publicUsedCount by +1 on active promos during checkout.
+    match /promos/{promoId} {
+      allow read: if signedIn();
+
+      allow create: if isAdmin()
+        || (
+          signedIn()
+          && shopOwner(request.resource.data.shopId) == request.auth.uid
+        );
+
+      allow update: if isAdmin()
+        || (
+          signedIn()
+          && shopOwner(resource.data.shopId) == request.auth.uid
+        )
+        || (
+          signedIn()
+          && resource.data.active == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['publicUsedCount'])
+          && request.resource.data.publicUsedCount == resource.data.publicUsedCount + 1
+        );
+
+      allow delete: if isAdmin()
+        || (
+          signedIn()
+          && shopOwner(resource.data.shopId) == request.auth.uid
+        );
+    }
+
+        // FEATURE: RATINGS AND REVIEWS · OWNER 2411601
+    match /reviews/{orderId} {
+      allow read: if true; // Everyone can see reviews
+      allow create: if signedIn() 
+        && request.resource.data.userId == request.auth.uid 
+        && get(/databases/$(database)/documents/orders/$(orderId)).data.studentUid == request.auth.uid
+        && get(/databases/$(database)/documents/orders/$(orderId)).data.status == 'Collected';
+      allow update, delete: if false; // Reviews are permanent
+    }
+  }
+}
+

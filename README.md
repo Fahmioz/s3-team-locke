@@ -1,19 +1,25 @@
 # Group 8 Team Locke
 
+**Live app:** https://s3-team-locke.web.app
+
 **Members:**
 
 - [Matric No. 1 : 2414551]
 - [Matric No. 2 : 2411601]
 - [Matric No. 3 : 2415935]
 - [Matric No. 4 : 2410493]
+- [Matric No. 5 : 2413839]
 
-| matric  | shop                          | feature                                            | folder                         |
-| :------ | :---------------------------- | :------------------------------------------------- | :----------------------------  |
-| 2414551 | 404 Kafe                      | Filter by category (`2414551-kafe-404`)            | `src/features/category-filter/`|
-| 2411601 | Ayam Gepuk King           | Ratings and reviews (`2411601-ayam-gepuk-king`)    | `src/features/ratings-and-reviews` |
-| 2415935 | Lim Chinese Muslim Restaurant | Queue estimator (`2415935-chinese-restaurant`)     | `src/features/queue-estimator` |
-| 2410493 | Jazz Coffee                   | Opening hours and sold out (`2410493-jazz-coffee`) | `src/features/availability/`   |
-| 2413839 | The Savory Bakery             | Favourites (`2413839-my-restaurant`)               | `src/features/favourites `     |
+| matric  | role   | shop                          | feature                                            | branch            | folder                             |
+| :------ | :----- | :---------------------------- | :------------------------------------------------- | :---------------- | :--------------------------------- |
+| 2414551 | Lead   | 404 Kafe                      | Filter by category (`2414551-kafe-404`)            | `shop-2414551`    | `src/features/category-filter/`    |
+| 2411601 | Member | Ayam Gepuk King               | Ratings and reviews (`2411601-ayam-gepuk-king`)    | `shop-2411601`    | `src/features/ratings-and-reviews` |
+| 2415935 | Member | Lim Chinese Muslim Restaurant | Queue estimator (`2415935-chinese-restaurant`)     | `shop-2415935`    | `src/features/queue-estimator`     |
+| 2410493 | Member | Jazz Coffee                   | Promotions (`2410493-jazz-coffee`)                 | `shop-2410493`    | `src/features/promos/`             |
+| 2413839 | Member | The Savory Bakery             | Favourites (`2413839-my-restaurant`)               | `shop-2413839`    | `src/features/favourites`          |
+
+**v1.0 submission status**
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

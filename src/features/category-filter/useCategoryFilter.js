@@ -1,37 +1,36 @@
-// Feature: Filter by category | Owner: 2414551
-import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router'
+// Feature: Category filter
+// Owner: 2414551 (Setup Lead)
+// Hook for the vendor page. Takes any shopId, so it works on every shop, and
+// remembers one selected category per shop.
+import { useMemo, useState } from "react";
+import {
+  ALL_CATEGORY,
+  filterByCategory,
+  getCategories,
+  loadSelection,
+  resolveCategory,
+  saveSelection,
+} from "./categoryFilter.js";
 
-export function useCategoryFilter(user, authLoading) {
-  const [params, setParams] = useSearchParams()
-  const [category, setCategory] = useState(() => params.get('cat') ?? '')
+export function useCategoryFilter(shopId, menu) {
+  const categories = useMemo(() => getCategories(menu), [menu]);
+  const [chosenByShop, setChosenByShop] = useState({});
 
-  useEffect(() => {
-    async function loadPreferredCategory() {
-      await Promise.resolve()
-      if (authLoading) return
+  const requested =
+    shopId in chosenByShop ? chosenByShop[shopId] : loadSelection(shopId);
+  const activeCategory = resolveCategory(categories, requested);
 
-      const urlCategory = params.get('cat') ?? ''
-      if (urlCategory || !user) {
-        setCategory(urlCategory)
-        return
-      }
+  const filteredItems = useMemo(
+    () => filterByCategory(menu, activeCategory),
+    [menu, activeCategory],
+  );
 
-      const savedCategory = localStorage.getItem(`ce-category-${user.uid}`) ?? ''
-      setCategory(savedCategory)
-      if (savedCategory) setParams({ cat: savedCategory }, { replace: true })
-    }
-
-    loadPreferredCategory()
-  }, [authLoading, params, setParams, user])
-
-  function selectCategory(nextCategory) {
-    setCategory(nextCategory)
-    setParams({ cat: nextCategory })
-    if (user) {
-      localStorage.setItem(`ce-category-${user.uid}`, nextCategory)
-    }
+  function selectCategory(category) {
+    saveSelection(shopId, category);
+    setChosenByShop((prev) => ({ ...prev, [shopId]: category }));
   }
 
-  return { category, selectCategory }
+  return { categories, activeCategory, filteredItems, selectCategory };
 }
+
+export { ALL_CATEGORY };

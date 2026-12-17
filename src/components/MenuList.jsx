@@ -1,7 +1,7 @@
 import MenuItemCard from './MenuItemCard.jsx'
 import { useCart } from '../hooks/useCart.js'
 
-function MenuList({ items }) {
+function MenuList({ items, shopId }) { 
   const { addToCart } = useCart()
 
   if (items.length === 0) {
@@ -11,7 +11,8 @@ function MenuList({ items }) {
   return (
     <div className="grid">
       {items.map((item) => (
-        <MenuItemCard key={item.id} item={item} onAdd={addToCart} />
+        // Pass shopId down to the card!
+        <MenuItemCard key={item.id} item={item} onAdd={addToCart} shopId={shopId} /> 
       ))}
     </div>
   )

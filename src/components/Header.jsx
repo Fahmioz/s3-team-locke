@@ -2,11 +2,13 @@ import { useState } from "react";
 import { NavLink, useNavigate } from "react-router";
 import { useCart } from "../hooks/useCart.js";
 import { useAuth } from "../hooks/useAuth.js";
+import { useInstallPrompt } from "../hooks/useInstallPrompt.js";
 
 function Header() {
   const { count } = useCart();
   const { user, role, logout } = useAuth();
   const navigate = useNavigate();
+  const { canInstall, install } = useInstallPrompt();
   const [menuOpen, setMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
 
@@ -40,6 +42,11 @@ function Header() {
 
         {/* CENTER: primary navigation */}
         <nav className="desktop-nav" aria-label="Main navigation">
+          {canInstall && (
+            <button type="button" className="link install-btn" onClick={install}>
+              Install app
+            </button>
+          )}
           <NavLink to="/" end className={linkClass}>Vendors</NavLink>
           <NavLink to="/orders" className={linkClass}>My Orders</NavLink>
           {roleLinks.map((link) => (
@@ -112,6 +119,11 @@ function Header() {
 
       {menuOpen && (
         <nav className="mobile-nav" aria-label="Mobile navigation">
+          {canInstall && (
+            <button type="button" className="link install-btn" onClick={install}>
+              Install app
+            </button>
+          )}
           <NavLink to="/" end className={linkClass} onClick={closeMenus}>Vendors</NavLink>
           <NavLink to="/orders" className={linkClass} onClick={closeMenus}>My Orders</NavLink>
           <NavLink to="/cart" className={linkClass} onClick={closeMenus}>Cart ({count})</NavLink>

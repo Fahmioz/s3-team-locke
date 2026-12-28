@@ -868,3 +868,5 @@ a.card:hover {
   margin-right: 0.35rem;
   vertical-align: -0.15em;
 }
+
+.offline-banner { margin: 0; padding: 0.6rem 1.5rem; background: #fff7e0; color: #5c4300; border-bottom: 1px solid #e0a800; font-size: 0.9rem; }

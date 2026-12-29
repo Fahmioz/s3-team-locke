@@ -102,3 +102,12 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - **What I kept, changed or rejected, and why:** I kept the `persistentLocalCache` setup for the whole app and the banner component. I added a `CacheFirst` runtime caching route for the Favourites images.
 - **One thing the AI got wrong and how I fixed it:** The AI initially just gave me a caching route for Favourites, but I realized (and the AI confirmed) that the actual Favourites *data* relies on Firestore persistence, not just the Workbox route, because the heart icon is inline text and the data is in Firestore. I also had to fix a bug where I accidentally broke the app by adding `{v10}` to the footer instead of just the text `v10`, which caused a "v10 is not defined" crash.
 
+## Milestone week 10
+
+**Owner:** 2414551
+
+- **Tool(s):** OpenCode (Muse Ember)
+- **What I asked for:** Add my own Week 10 caching route for the Category filter in `vite.config.js` with the `Feature: Category filter · owner 2414551` comment, plus the Week 9 digit-1 manifest shortcut (`/vendor/2414551-kafe-404?cat=Drinks`) and an offline-reload screenshot proof.
+- **What I kept, changed or rejected, and why:** I kept a `NetworkFirst` runtime route (`category-filter-pages`, 3s timeout) for `/` and `/vendor/*` instead of copy-pasting the image `CacheFirst` route — the menu itself is Firestore data served by the persistent cache from Week 11, so the Workbox route only needs to guarantee a fresh shell online and fall back to the precached `index.html` offline. I kept the `?cat=` param winning over the saved per-shop selection so the long-press shortcut always lands filtered.
+- **One thing the AI got wrong and how I fixed it:** Headless-Chrome screenshots first showed only the "Loading CampusEats…" shell — the app never booted. The cause was the clean worktree missing `.env.local`, so Firebase Auth threw `auth/invalid-api-key` before React mounted. I copied the (gitignored, public `VITE_*`) env file into the worktree, rebuilt, and re-captured: online visit, online reload, and offline reload with the preview server stopped all render the Drinks-filtered 404 Kafe page.
+

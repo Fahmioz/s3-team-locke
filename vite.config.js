@@ -37,6 +37,12 @@ export default defineConfig({
         ],
         shortcuts: [
           { name: "My orders", short_name: "Orders", url: "/orders" },
+          // Week 9 digit-1 step (2414551): long-press icon -> 404 Kafe, Drinks filtered.
+          {
+            name: "Drinks at 404 Kafe",
+            short_name: "Drinks",
+            url: "/vendor/2414551-kafe-404?cat=Drinks",
+          },
         ],
       },
       workbox: {
@@ -66,6 +72,25 @@ export default defineConfig({
             options: {
               cacheName: 'favourites-images',
               expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          // Feature: Category filter · owner 2414551
+          // Week 10 caching route for the category filter. The vendor menu
+          // itself is Firestore data (see src/firebase.js persistent cache),
+          // so this route caches the filtered vendor page shell: online it
+          // always fetches fresh (NetworkFirst, short timeout), offline it
+          // serves the precached index.html and Router redraws the shop.
+          {
+            urlPattern: ({ url }) =>
+              (url.pathname === "/" ||
+                url.pathname.startsWith("/vendor/")) &&
+              url.origin === "http://localhost:4173",
+            handler: "NetworkFirst",
+            options: {
+              cacheName: "category-filter-pages",
+              networkTimeoutSeconds: 3,
+              expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 },
               cacheableResponse: { statuses: [0, 200] },
             },
           },

@@ -9,6 +9,7 @@ import { db } from "../../firebase.js";
 export function useStudentQueueEstimate(uid, vendorId, orderId) {
   const [estimate, setEstimate] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [fromCache, setFromCache] = useState(false);
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -28,6 +29,7 @@ export function useStudentQueueEstimate(uid, vendorId, orderId) {
 
     const unsubscribe = onSnapshot(
       estimatesQuery,
+      { includeMetadataChanges: true },
       (snapshot) => {
         const matchingEstimate = snapshot.docs.find(
           (document) => document.id === orderId,
@@ -38,6 +40,8 @@ export function useStudentQueueEstimate(uid, vendorId, orderId) {
             ? { id: matchingEstimate.id, ...matchingEstimate.data() }
             : null,
         );
+
+        setFromCache(snapshot.metadata.fromCache);
 
         setLoading(false);
       },
@@ -50,5 +54,5 @@ export function useStudentQueueEstimate(uid, vendorId, orderId) {
     return () => unsubscribe();
   }, [uid, vendorId, orderId]);
 
-  return { estimate, loading, error };
+  return { estimate, loading, error, fromCache };
 }

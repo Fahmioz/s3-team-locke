@@ -5,7 +5,6 @@
 import { useEffect, useState } from "react";
 import {
   collection,
-  deleteDoc,
   doc,
   getDocs,
   onSnapshot,
@@ -22,6 +21,33 @@ export function useQueueEstimator(ownerUid, vendorId) {
   const [queue, setQueue] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [preparationTime, setPreparationTime] = useState(5);
+  const [fromCache, setFromCache] = useState(false);
+
+  useEffect(() => {
+    async function loadConfig() {
+      try {
+        const response = await fetch("/data/queue-estimator.json");
+
+        if (!response.ok) {
+          throw new Error("Failed to load queue configuration");
+        }
+
+        const config = await response.json();
+
+        if (
+          typeof config.preparationTime === "number" &&
+          config.preparationTime > 0
+        ) {
+          setPreparationTime(config.preparationTime);
+        }
+      } catch (err) {
+        console.error("Using default preparation time:", err);
+      }
+    }
+
+    loadConfig();
+  }, []);
 
   useEffect(() => {
     if (!ownerUid || !vendorId) {
@@ -40,16 +66,25 @@ export function useQueueEstimator(ownerUid, vendorId) {
 
     const unsubscribe = onSnapshot(
       ordersQuery,
+      { includeMetadataChanges: true },
       async (snapshot) => {
         try {
           const orders = snapshot.docs.map((document) => ({
-            id: document.id,
             ...document.data(),
+            id: document.id,
           }));
 
-          const newQueue = calculateQueue(orders);
+          const fromCache = snapshot.metadata.fromCache;
+
+          const newQueue = calculateQueue(orders, preparationTime);
 
           setQueue(newQueue);
+          setFromCache(fromCache);
+
+          if (fromCache) {
+            setLoading(false);
+            return;
+          }
 
           const estimatesRef = collection(
             db,
@@ -61,10 +96,10 @@ export function useQueueEstimator(ownerUid, vendorId) {
           const existingEstimates = await getDocs(estimatesRef);
 
           const batch = writeBatch(db);
-          const activeIds = new Set(newQueue.map((order) => order.orderId));
+          const activeIds = new Set(newQueue.map((order) => order.id));
 
           newQueue.forEach((order) => {
-            const estimateRef = doc(estimatesRef, order.orderId);
+            const estimateRef = doc(estimatesRef, order.id);
 
             batch.set(estimateRef, {
               studentUid: order.studentUid,
@@ -98,7 +133,7 @@ export function useQueueEstimator(ownerUid, vendorId) {
     );
 
     return () => unsubscribe();
-  }, [ownerUid, vendorId]);
+  }, [ownerUid, vendorId, preparationTime]);
 
-  return { queue, loading, error };
+  return { queue, loading, error, fromCache };
 }

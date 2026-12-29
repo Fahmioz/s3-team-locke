@@ -100,7 +100,7 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - **Tool(s):** QWEN
 - **What I asked for:** I asked how to enable Firestore offline persistence in the group `firebase.js`, how to build the `OfflineBanner` using `useSyncExternalStore`, and how to add my Favourites caching route to `vite.config.js`.
 - **What I kept, changed or rejected, and why:** I kept the `persistentLocalCache` setup for the whole app and the banner component. I added a `CacheFirst` runtime caching route for the Favourites images.
-- **One thing the AI got wrong and how I fixed it:** The AI initially just gave me a caching route for Favourites, but I realized (and the AI confirmed) that the actual Favourites *data* relies on Firestore persistence, not just the Workbox route, because the heart icon is inline text and the data is in Firestore. I also had to fix a bug where I accidentally broke the app by adding `{v10}` to the footer instead of just the text `v10`, which caused a "v10 is not defined" crash.
+- **One thing the AI got wrong and how I fixed it:** The AI initially just gave me a caching route for Favourites, but I realized (and the AI confirmed) that the actual Favourites _data_ relies on Firestore persistence, not just the Workbox route, because the heart icon is inline text and the data is in Firestore. I also had to fix a bug where I accidentally broke the app by adding `{v10}` to the footer instead of just the text `v10`, which caused a "v10 is not defined" crash.
 
 ## Milestone week 10
 
@@ -111,3 +111,11 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - **What I kept, changed or rejected, and why:** I kept a `NetworkFirst` runtime route (`category-filter-pages`, 3s timeout) for `/` and `/vendor/*` instead of copy-pasting the image `CacheFirst` route — the menu itself is Firestore data served by the persistent cache from Week 11, so the Workbox route only needs to guarantee a fresh shell online and fall back to the precached `index.html` offline. I kept the `?cat=` param winning over the saved per-shop selection so the long-press shortcut always lands filtered.
 - **One thing the AI got wrong and how I fixed it:** Headless-Chrome screenshots first showed only the "Loading CampusEats…" shell — the app never booted. The cause was the clean worktree missing `.env.local`, so Firebase Auth threw `auth/invalid-api-key` before React mounted. I copied the (gitignored, public `VITE_*`) env file into the worktree, rebuilt, and re-captured: online visit, online reload, and offline reload with the preview server stopped all render the Drinks-filtered 404 Kafe page.
 
+## Milestone 9 (PWA)
+
+**Owner:** 2415935
+
+- **Tool(s):** ChatGPT
+- **What I asked for:** I asked for help with implementing the offline support for my Queue Estimator feature by adding a caching route in vite.config.js, updating the feature to display cached queue estimates when offline, and adding a message to inform users when the displayed information comes from a saved copy.
+- **What I kept, changed or rejected, and why:** I kept the StaleWhileRevalidate runtime caching strategy for /data/queue-estimator.json so the preparation time configuration can be used offline while still being updated when online. I also kept the Firestore snapshot metadata checks using snapshot.metadata.fromCache to identify cached data and display a notice that the information may be outdated.
+- **One thing the AI got wrong and how I fixed it:** The AI used the wrong order identifier when matching queue estimates, which caused an empty document path error. I corrected it to use the Firestore document ID (order.id), then rebuilt and tested the feature online and offline to confirm that the Queue Estimator could still display the saved queue information.

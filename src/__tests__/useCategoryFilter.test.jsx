@@ -3,6 +3,7 @@
 // Tests for the per-shop selection hook used by the vendor page.
 import { beforeEach, describe, expect, it } from "vitest";
 import { act, renderHook } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { useCategoryFilter } from "../features/category-filter/useCategoryFilter.js";
 import {
   ALL_CATEGORY,
@@ -19,14 +20,25 @@ const menu = [
 
 const ids = (items) => items.map((item) => item.id);
 
+// Week 9 digit-1 step: the hook reads ?cat= from the URL (manifest shortcut),
+// so tests need a Router. Default entry has no ?cat= (existing behaviour).
+function wrapperFor(entry) {
+  return function Wrapper({ children }) {
+    return <MemoryRouter initialEntries={[entry]}>{children}</MemoryRouter>;
+  };
+}
+const noCat = wrapperFor("/vendor/2414551-kafe-404");
+const riceCat = wrapperFor("/vendor/2414551-kafe-404?cat=Rice");
+
 describe("useCategoryFilter", () => {
   beforeEach(() => {
     window.localStorage.clear();
   });
 
   it("builds the category list and shows every item by default", () => {
-    const { result } = renderHook(() =>
-      useCategoryFilter("2414551-kafe-404", menu),
+    const { result } = renderHook(
+      () => useCategoryFilter("2414551-kafe-404", menu),
+      { wrapper: noCat },
     );
 
     expect(result.current.categories).toEqual(["Noodles", "Rice"]);
@@ -35,8 +47,9 @@ describe("useCategoryFilter", () => {
   });
 
   it("filters the menu and saves the selection for that shop", () => {
-    const { result } = renderHook(() =>
-      useCategoryFilter("2414551-kafe-404", menu),
+    const { result } = renderHook(
+      () => useCategoryFilter("2414551-kafe-404", menu),
+      { wrapper: noCat },
     );
 
     act(() => result.current.selectCategory("Rice"));
@@ -53,7 +66,7 @@ describe("useCategoryFilter", () => {
   it("keeps a separate selection for each shop", () => {
     const { result, rerender } = renderHook(
       ({ shopId }) => useCategoryFilter(shopId, menu),
-      { initialProps: { shopId: "2414551-kafe-404" } },
+      { initialProps: { shopId: "2414551-kafe-404" }, wrapper: noCat },
     );
 
     act(() => result.current.selectCategory("Rice"));
@@ -71,11 +84,24 @@ describe("useCategoryFilter", () => {
   it("falls back to All when the saved category no longer exists", () => {
     saveSelection("2414551-kafe-404", "Dessert");
 
-    const { result } = renderHook(() =>
-      useCategoryFilter("2414551-kafe-404", menu),
+    const { result } = renderHook(
+      () => useCategoryFilter("2414551-kafe-404", menu),
+      { wrapper: noCat },
     );
 
     expect(result.current.activeCategory).toBe(ALL_CATEGORY);
     expect(result.current.filteredItems).toHaveLength(menu.length);
+  });
+
+  it("reads ?cat= from the URL (Week 9 manifest shortcut) and it wins over the saved selection", () => {
+    saveSelection("2414551-kafe-404", "Noodles");
+
+    const { result } = renderHook(
+      () => useCategoryFilter("2414551-kafe-404", menu),
+      { wrapper: riceCat },
+    );
+
+    expect(result.current.activeCategory).toBe("Rice");
+    expect(ids(result.current.filteredItems)).toEqual(["1", "3"]);
   });
 });

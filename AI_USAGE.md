@@ -84,6 +84,15 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
   - _AI's version (caused rule failure):_ `allow create: if signedIn() && shopOwner(request.resource.data.shopId);`
   - _My fix:_ `allow create: if signedIn() && shopOwner(request.resource.data.shopId) == request.auth.uid;`
 
+## Milestone 8
+
+**Owner:** 2411601
+
+- **Tool(s):** Qwen AI
+- **What I asked for:** Help with the featue: Ratings and review
+- **What I kept, changed or rejected, and why:** I kept the suggested ratings and reviews test playground
+- **One thing the AI got wrong and how I fixed it:** The typical like capital C in "Collection" makes the files unable to run. I need to overlook it.
+
 ## Milestone week 11
 
 **Owner:** 2413839

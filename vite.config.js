@@ -54,23 +54,23 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/__\//],
         // Each urlPattern is copied into sw.js as text: write it in full.
         runtimeCaching: [
+          // Feature: Ratings and reviews · owner 2411601
           {
-            // Menu photos: links to other sites, and a photo rarely changes.
             urlPattern: ({ request }) => request.destination === "image",
             handler: "CacheFirst",
             options: {
-              cacheName: "menu-images",
+              cacheName: "ratings-and-reviews-images",
               expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 30 },
-              // 0 = an image from another site (an "opaque" response)
               cacheableResponse: { statuses: [0, 200] },
             },
           },
+
           // Feature: Favourites · owner 2413839
           {
-            urlPattern: ({ request }) => request.destination === 'image',
-            handler: 'CacheFirst',
+            urlPattern: ({ request }) => request.destination === "image",
+            handler: "CacheFirst",
             options: {
-              cacheName: 'favourites-images',
+              cacheName: "favourites-images",
               expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 * 30 },
               cacheableResponse: { statuses: [0, 200] },
             },
@@ -83,8 +83,7 @@ export default defineConfig({
           // serves the precached index.html and Router redraws the shop.
           {
             urlPattern: ({ url }) =>
-              (url.pathname === "/" ||
-                url.pathname.startsWith("/vendor/")) &&
+              (url.pathname === "/" || url.pathname.startsWith("/vendor/")) &&
               url.origin === "http://localhost:4173",
             handler: "NetworkFirst",
             options: {

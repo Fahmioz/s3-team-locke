@@ -111,3 +111,12 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - **What I kept, changed or rejected, and why:** I kept a `NetworkFirst` runtime route (`category-filter-pages`, 3s timeout) for `/` and `/vendor/*` instead of copy-pasting the image `CacheFirst` route — the menu itself is Firestore data served by the persistent cache from Week 11, so the Workbox route only needs to guarantee a fresh shell online and fall back to the precached `index.html` offline. I kept the `?cat=` param winning over the saved per-shop selection so the long-press shortcut always lands filtered.
 - **One thing the AI got wrong and how I fixed it:** Headless-Chrome screenshots first showed only the "Loading CampusEats…" shell — the app never booted. The cause was the clean worktree missing `.env.local`, so Firebase Auth threw `auth/invalid-api-key` before React mounted. I copied the (gitignored, public `VITE_*`) env file into the worktree, rebuilt, and re-captured: online visit, online reload, and offline reload with the preview server stopped all render the Drinks-filtered 404 Kafe page.
 
+
+## Milestone week 11 (PWA Guide alignment)
+
+**Owner:** 2414551
+
+- **Tool(s):** OpenCode (Muse Ember)
+- **What I asked for:** Align my Category filter + lead work to the GP PWA v1.1 Guide: switch my route to Option A (public/data/category-filter.json + StaleWhileRevalidate), add the B2 fromCache note, disable log-in offline, and seed the README Offline behaviour table.
+- **What I kept, changed or rejected, and why:** I replaced the localhost-only NetworkFirst page route with the Option A data route so it actually fires on the live origin; menu data still comes from Firestore, with includeMetadataChanges surfaced as 'Saved copy from your last visit.'
+- **One thing the AI got wrong and how I fixed it:** N/A - verified by tests (47/47), build (precache 18, category-filter-data in sw.js), and an offline capture showing the cache note + disabled log-in.

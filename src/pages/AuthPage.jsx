@@ -9,6 +9,7 @@ import {
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { auth } from '../firebase.js'
+import { useOnlineStatus } from '../hooks/useOnlineStatus.js'
 
 const ERROR_MESSAGES = {
   'auth/email-already-in-use': 'An account already exists for this email.',
@@ -34,6 +35,9 @@ function AuthPage({ mode }) {
   const [error, setError] = useState('')
   const [resetMessage, setResetMessage] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  // GP PWA Guide A4: log-in/register need the network, so disable offline.
+  const online = useOnlineStatus()
+  const busy = submitting || !online
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -132,7 +136,8 @@ function AuthPage({ mode }) {
         />
         {error && <p className="field-error" role="alert">{error}</p>}
         {resetMessage && <p className="success-message" role="status">{resetMessage}</p>}
-        <button className="btn" type="submit" disabled={submitting}>
+        {!online && <p className="muted">You need a connection to log in.</p>}
+        <button className="btn" type="submit" disabled={busy}>
           {submitting ? 'Please wait?' : isRegister ? 'Register' : 'Log in'}
         </button>
         {!isRegister && (
@@ -140,7 +145,7 @@ function AuthPage({ mode }) {
             <button className="btn btn-outline" type="button" onClick={handleForgotPassword}>
               Forgot password?
             </button>
-            <button className="btn btn-outline" type="button" onClick={handleGoogleSignIn} disabled={submitting}>
+            <button className="btn btn-outline" type="button" onClick={handleGoogleSignIn} disabled={busy}>
               Continue with Google
             </button>
           </>

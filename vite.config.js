@@ -76,22 +76,14 @@ export default defineConfig({
             },
           },
           // Feature: Category filter · owner 2414551
-          // Week 10 caching route for the category filter. The vendor menu
-          // itself is Firestore data (see src/firebase.js persistent cache),
-          // so this route caches the filtered vendor page shell: online it
-          // always fetches fresh (NetworkFirst, short timeout), offline it
-          // serves the precached index.html and Router redraws the shop.
+          // ── Feature: Category filter · owner 2414551 ──
+          // A: my feature's data file (404 Kafe category list). Show the saved
+          // copy at once, update it in the background (Guide B1 Option A).
           {
             urlPattern: ({ url }) =>
-              (url.pathname === "/" || url.pathname.startsWith("/vendor/")) &&
-              url.origin === "http://localhost:4173",
-            handler: "NetworkFirst",
-            options: {
-              cacheName: "category-filter-pages",
-              networkTimeoutSeconds: 3,
-              expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
+              url.pathname === "/data/category-filter.json",
+            handler: "StaleWhileRevalidate",
+            options: { cacheName: "category-filter-data" },
           },
         ],
       },

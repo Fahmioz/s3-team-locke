@@ -20,6 +20,19 @@
 
 **v1.0 submission status**
 
+## Offline behaviour (v1.1)
+
+| What | Handled by | Strategy / behaviour | Owner |
+|---|---|---|---|
+| App shell (HTML, JS, CSS, icons) | Precache | Precache | Setup lead (2414551) |
+| Page URLs (`/vendor/:id`, `/orders`) | navigateFallback | `index.html` | Setup lead (2414551) |
+| `/__/auth/` (Google sign-in) | Denylist | Network only | Setup lead (2414551) |
+| Menu photos | `ratings-and-reviews-images` / `favourites-images` | CacheFirst | Setup lead (2414551) |
+| Firestore data | Firestore cache | Cached reads, queued writes | Setup lead (2414551) |
+| Log-in / register | Disabled offline | "You need a connection to log in." | Setup lead (2414551) |
+| Category list (404 Kafe) | `category-filter-data` (`/data/category-filter.json`) | StaleWhileRevalidate | 2414551 |
+| Category screen (vendor page) | Firestore cache | Saved copy note when from cache | 2414551 |
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

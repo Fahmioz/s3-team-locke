@@ -14,7 +14,7 @@ import { onAuthStateChanged } from "firebase/auth";
 
 function VendorPage() {
   const { id } = useParams();
-  const { vendor, menu, loading, error } = useVendor(id);
+  const { vendor, menu, menuFromCache, loading, error } = useVendor(id);
   const { categories, activeCategory, filteredItems, selectCategory } =
     useCategoryFilter(id, menu);
 
@@ -96,6 +96,11 @@ function VendorPage() {
         {vendor.location} · {vendor.openHours}
       </p>
       <PromoBanner shopId={vendor.id} />
+      {/* GP PWA Guide B2.1 (Owner 2414551): tell the user when the menu is
+          the saved Firestore copy, not a fresh server read. */}
+      {menuFromCache && (
+        <p className="cache-note">Saved copy from your last visit.</p>
+      )}
       <CategoryFilter
         shopId={vendor.id}
         categories={categories}

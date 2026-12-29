@@ -11,12 +11,17 @@ export function calculateQueue(orders, preparationTime = PREPARATION_TIME) {
       (order) => order.status === "Received" || order.status === "Preparing",
     )
     .sort((a, b) => {
-      a.createdAt.toMillis() - b.createdAt.toMillis();
+      const timeA = a.createdAt?.toMillis?.() ?? 0;
+      const timeB = b.createdAt?.toMillis?.() ?? 0;
+      return timeA - timeB;
     });
 
   return activeOrders.map((order, index) => ({
-    ...order,
+    id: order.id,
+    orderId: order.orderId ?? order.id,
+    studentUid: order.studentUid,
     position: index + 1,
     estimatedWait: (index + 1) * preparationTime,
+    status: order.status,
   }));
 }

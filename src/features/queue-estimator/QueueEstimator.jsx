@@ -4,7 +4,10 @@
 import { useQueueEstimator } from "./useQueueEstimator.js";
 
 function QueueEstimator({ ownerUid, vendorId }) {
-  const { queue, loading, error } = useQueueEstimator(ownerUid, vendorId);
+  const { queue, loading, error, fromCache } = useQueueEstimator(
+    ownerUid,
+    vendorId,
+  );
 
   if (loading) {
     return <p className="muted">Loading queue...</p>;
@@ -17,6 +20,12 @@ function QueueEstimator({ ownerUid, vendorId }) {
   return (
     <div className="card">
       <h3>Queue Estimator</h3>
+
+      {fromCache && (
+        <p className="muted">
+          Saved copy from your last visit. Some information may be outdated.
+        </p>
+      )}
 
       {queue.length === 0 ? (
         <p className="muted">There are no active orders in the queue.</p>

@@ -67,10 +67,10 @@ export default defineConfig({
           },
           // Feature: Favourites · owner 2413839
           {
-            urlPattern: ({ request }) => request.destination === 'image',
-            handler: 'CacheFirst',
+            urlPattern: ({ request }) => request.destination === "image",
+            handler: "CacheFirst",
             options: {
-              cacheName: 'favourites-images',
+              cacheName: "favourites-images",
               expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 * 30 },
               cacheableResponse: { statuses: [0, 200] },
             },
@@ -83,8 +83,7 @@ export default defineConfig({
           // serves the precached index.html and Router redraws the shop.
           {
             urlPattern: ({ url }) =>
-              (url.pathname === "/" ||
-                url.pathname.startsWith("/vendor/")) &&
+              (url.pathname === "/" || url.pathname.startsWith("/vendor/")) &&
               url.origin === "http://localhost:4173",
             handler: "NetworkFirst",
             options: {
@@ -92,6 +91,16 @@ export default defineConfig({
               networkTimeoutSeconds: 3,
               expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 },
               cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          // Feature: Queue Estimator · owner 2415935
+          // Cache the preparation time for offline use using StaleWhileRevalidate.
+          {
+            urlPattern: ({ url }) =>
+              url.pathname === "/data/queue-estimator.json",
+            handler: "StaleWhileRevalidate",
+            options: {
+              cacheName: "queue-estimator-data",
             },
           },
         ],

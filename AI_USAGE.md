@@ -84,11 +84,12 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
   - _AI's version (caused rule failure):_ `allow create: if signedIn() && shopOwner(request.resource.data.shopId);`
   - _My fix:_ `allow create: if signedIn() && shopOwner(request.resource.data.shopId) == request.auth.uid;`
 
-## Milestone 8
+## Milestone week 11
 
-**Owner:** 2411601
+**Owner:** 2413839
 
-- **Tool(s):** Qwen AI
-- **What I asked for:** Help with the featue: Ratings and review
-- **What I kept, changed or rejected, and why:** I kept the suggested ratings and reviews test playground
-- **One thing the AI got wrong and how I fixed it:** The typical like capital C in "Collection" makes the files unable to run. I need to overlook it.
+- **Tool(s):** QWEN
+- **What I asked for:** I asked how to enable Firestore offline persistence in the group `firebase.js`, how to build the `OfflineBanner` using `useSyncExternalStore`, and how to add my Favourites caching route to `vite.config.js`.
+- **What I kept, changed or rejected, and why:** I kept the `persistentLocalCache` setup for the whole app and the banner component. I added a `CacheFirst` runtime caching route for the Favourites images.
+- **One thing the AI got wrong and how I fixed it:** The AI initially just gave me a caching route for Favourites, but I realized (and the AI confirmed) that the actual Favourites *data* relies on Firestore persistence, not just the Workbox route, because the heart icon is inline text and the data is in Firestore. I also had to fix a bug where I accidentally broke the app by adding `{v10}` to the footer instead of just the text `v10`, which caused a "v10 is not defined" crash.
+

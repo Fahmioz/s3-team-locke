@@ -870,3 +870,4 @@ a.card:hover {
 }
 
 .offline-banner { margin: 0; padding: 0.6rem 1.5rem; background: #fff7e0; color: #5c4300; border-bottom: 1px solid #e0a800; font-size: 0.9rem; }
+.cache-note { font-size: 0.9rem; color: #5c4300; background: #fff7e0; border: 1px solid #e0a800; border-radius: 0.5rem; padding: 0.4rem 0.75rem; } /* Owner 2414551, Guide B2.1 */

@@ -119,3 +119,12 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - **What I asked for:** I asked for help with implementing the offline support for my Queue Estimator feature by adding a caching route in vite.config.js, updating the feature to display cached queue estimates when offline, and adding a message to inform users when the displayed information comes from a saved copy.
 - **What I kept, changed or rejected, and why:** I kept the StaleWhileRevalidate runtime caching strategy for /data/queue-estimator.json so the preparation time configuration can be used offline while still being updated when online. I also kept the Firestore snapshot metadata checks using snapshot.metadata.fromCache to identify cached data and display a notice that the information may be outdated.
 - **One thing the AI got wrong and how I fixed it:** The AI used the wrong order identifier when matching queue estimates, which caused an empty document path error. I corrected it to use the Firestore document ID (order.id), then rebuilt and tested the feature online and offline to confirm that the Queue Estimator could still display the saved queue information.
+
+## Milestone week 11 (PWA Guide alignment)
+
+**Owner:** 2414551
+
+- **Tool(s):** OpenCode (Muse Ember)
+- **What I asked for:** Align my Category filter + lead work to the GP PWA v1.1 Guide: switch my route to Option A (public/data/category-filter.json + StaleWhileRevalidate), add the B2 fromCache note, disable log-in offline, and seed the README Offline behaviour table.
+- **What I kept, changed or rejected, and why:** I replaced the localhost-only NetworkFirst page route with the Option A data route so it actually fires on the live origin; menu data still comes from Firestore, with includeMetadataChanges surfaced as 'Saved copy from your last visit.'
+- **One thing the AI got wrong and how I fixed it:** N/A - verified by tests (47/47), build (precache 18, category-filter-data in sw.js), and an offline capture showing the cache note + disabled log-in.

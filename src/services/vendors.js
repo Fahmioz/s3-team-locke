@@ -32,12 +32,18 @@ export function subscribeToVendor(vendorId, onData, onError) {
   );
 }
 
+// GP PWA Guide B2.1: includeMetadataChanges so screens can show
+// "Saved copy from your last visit." when Firestore serves from its cache.
 export function subscribeToVendorMenu(vendorId, onData, onError) {
   const menuRef = collection(db, "vendors", vendorId, "menu");
   return onSnapshot(
     menuRef,
+    { includeMetadataChanges: true },
     (snapshot) => {
-      onData(snapshot.docs.map((item) => ({ id: item.id, ...item.data() })));
+      onData({
+        items: snapshot.docs.map((item) => ({ id: item.id, ...item.data() })),
+        fromCache: snapshot.metadata.fromCache,
+      });
     },
     onError,
   );

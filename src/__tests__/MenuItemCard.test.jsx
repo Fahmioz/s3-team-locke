@@ -3,9 +3,6 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import MenuItemCard from '../components/MenuItemCard.jsx'
 
-// FavouriteButton talks to Firebase; replace it so the card test needs no Firebase.
-vi.mock('../features/favourites/FavouriteButton.jsx', () => ({ default: () => null }))
-
 const item = {
   id: 'x1',
   name: 'Nasi Lemak Ayam',

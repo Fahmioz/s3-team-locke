@@ -4,9 +4,6 @@ import { useMyOrders } from "../hooks/useMyOrders.js";
 import { Loading, ErrorMessage } from "../components/Status.jsx";
 import OrderStatus from "../components/OrderStatus.jsx";
 import OrderActions from "../components/OrderActions.jsx";
-import StudentQueueEstimate from "../features/queue-estimator/StudentQueueEstimate.jsx";
-// Feature: Ratings and reviews | Owner: 2411601
-import RatingStars from "../features/ratings-and-reviews/RatingStars";
 
 function OrdersPage() {
   const { user } = useAuth();
@@ -48,20 +45,7 @@ function OrdersPage() {
             <p className="price">RM {order.total.toFixed(2)}</p>
             <OrderStatus status={order.status} />
 
-            {/* FEATURE TEST: Changed to 'true' to force the yellow box to show */}
-            {true && (
-              <RatingStars
-                user={user}
-                shopId={order.shopId || order.vendorId}
-                orderId={order.id}
-                orderStatus={order.status}
-              />
-            )}
-
             {order.status === "Received" && <OrderActions order={order} />}
-            {["Received", "Preparing"].includes(order.status) && (
-              <StudentQueueEstimate uid={user.uid} order={order} />
-            )}
           </li>
         ))}
       </ul>

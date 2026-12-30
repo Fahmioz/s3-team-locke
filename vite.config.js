@@ -54,27 +54,6 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/__\//],
         // Each urlPattern is copied into sw.js as text: write it in full.
         runtimeCaching: [
-          // Feature: Ratings and reviews · owner 2411601
-          {
-            urlPattern: ({ request }) => request.destination === "image",
-            handler: "CacheFirst",
-            options: {
-              cacheName: "ratings-and-reviews-images",
-              expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 30 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-
-          // Feature: Favourites · owner 2413839
-          {
-            urlPattern: ({ request }) => request.destination === "image",
-            handler: "CacheFirst",
-            options: {
-              cacheName: "favourites-images",
-              expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 * 30 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
           // Feature: Category filter · owner 2414551
           // ── Feature: Category filter · owner 2414551 ──
           // A: my feature's data file (404 Kafe category list). Show the saved
@@ -84,16 +63,6 @@ export default defineConfig({
               url.pathname === "/data/category-filter.json",
             handler: "StaleWhileRevalidate",
             options: { cacheName: "category-filter-data" },
-          },
-          // Feature: Queue Estimator · owner 2415935
-          // Cache the preparation time for offline use using StaleWhileRevalidate.
-          {
-            urlPattern: ({ url }) =>
-              url.pathname === "/data/queue-estimator.json",
-            handler: "StaleWhileRevalidate",
-            options: {
-              cacheName: "queue-estimator-data",
-            },
           },
         ],
       },

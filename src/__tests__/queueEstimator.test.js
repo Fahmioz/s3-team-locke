@@ -32,6 +32,7 @@ describe("calculateQueue", () => {
 
     expect(calculateQueue(orders)).toEqual([
       {
+        id: "A",
         orderId: "A",
         studentUid: "student-A",
         position: 1,

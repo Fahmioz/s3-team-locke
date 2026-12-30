@@ -4,7 +4,7 @@
 import { useStudentQueueEstimate } from "./useStudentQueueEstimate.js";
 
 function StudentQueueEstimate({ uid, order }) {
-  const { estimate, loading, error } = useStudentQueueEstimate(
+  const { estimate, loading, error, fromCache } = useStudentQueueEstimate(
     uid,
     order.vendorId,
     order.id,
@@ -32,6 +32,12 @@ function StudentQueueEstimate({ uid, order }) {
 
   return (
     <div>
+      {fromCache && (
+        <p className="muted">
+          Saved copy from your last visit. Some information may be outdated.
+        </p>
+      )}
+
       <p className="cart-name">Queue position: #{estimate.position}</p>
 
       <p className="price">

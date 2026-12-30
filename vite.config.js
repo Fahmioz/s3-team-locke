@@ -85,6 +85,16 @@ export default defineConfig({
             handler: "StaleWhileRevalidate",
             options: { cacheName: "category-filter-data" },
           },
+          // Feature: Queue Estimator · owner 2415935
+          // Cache the preparation time for offline use using StaleWhileRevalidate.
+          {
+            urlPattern: ({ url }) =>
+              url.pathname === "/data/queue-estimator.json",
+            handler: "StaleWhileRevalidate",
+            options: {
+              cacheName: "queue-estimator-data",
+            },
+          },
         ],
       },
     }),

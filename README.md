@@ -32,6 +32,7 @@
 | Log-in / register | Disabled offline | "You need a connection to log in." | Setup lead (2414551) |
 | Category list (404 Kafe) | `category-filter-data` (`/data/category-filter.json`) | StaleWhileRevalidate | 2414551 |
 | Category screen (vendor page) | Firestore cache | Saved copy note when from cache | 2414551 |
+| Favourites list | favourites-data ( /data/favourites.json ) | StaleWhileRevalidate + Firestore cache (queued writes) | 2413839 |
 
 # React + Vite
 

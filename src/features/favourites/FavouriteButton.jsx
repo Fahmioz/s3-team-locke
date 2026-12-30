@@ -1,81 +1,88 @@
 // Feature: Favourites
 // Owner: 2413839
 
-import { useState, useEffect } from 'react'; // Do NOT import React
-import { db, auth } from '../../firebase.js'; 
-import { doc, setDoc, deleteDoc, getDoc } from 'firebase/firestore';
+import { useState, useEffect } from 'react'
+import { db, auth } from '../../firebase.js'
+import { doc, setDoc, deleteDoc, onSnapshot } from 'firebase/firestore'
 
-function FavouriteButton({ menuItemId, shopId }) { 
-  const [isFavourite, setIsFavourite] = useState(false);
-  const [loading, setLoading] = useState(true);
+function FavouriteButton({ menuItemId, shopId }) {
+  const [isFavourite, setIsFavourite] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [fromCache, setFromCache] = useState(false)
+  const [note, setNote] = useState('')
 
-
-  // Check if this item is already in the user's favourites when the button loads
+  // Fetch config to exercise the Workbox route
   useEffect(() => {
-    const checkFavourite = async () => {
-      const user = auth.currentUser;
-      if (!user) {
-        setLoading(false);
-        return;
+    fetch('/data/favourites.json').catch(() => {})
+  }, [])
+
+  // Listen to the favourite document with metadata changes
+  useEffect(() => {
+    const user = auth.currentUser
+    if (!user) { setLoading(false); return }
+    
+    const favRef = doc(db, 'users', user.uid, 'favourites', menuItemId)
+    
+    const unsub = onSnapshot(
+      favRef,
+      { includeMetadataChanges: true },
+      (snap) => {
+        if (!snap.exists()) {
+          setIsFavourite(false)
+        } else {
+          setIsFavourite(true)
+        }
+        
+        setFromCache(snap.metadata.fromCache)
+        
+        // THIS IS THE FIX: Check if Firestore has queued this write
+        if (snap.metadata.hasPendingWrites) {
+          setNote('Saved on this device. It will sync when you reconnect.')
+        } else {
+          // If no pending writes, only show the "Saved copy" note if we are reading from cache
+          if (!snap.metadata.fromCache) {
+            setNote('') 
+          }
+        }
+        
+        setLoading(false)
       }
+    )
+    return unsub
+  }, [menuItemId])
 
-      const favRef = doc(db, 'users', user.uid, 'favourites', menuItemId);
-      const favSnap = await getDoc(favRef);
-
-      if (favSnap.exists()) {
-        setIsFavourite(true);
-      }
-      setLoading(false);
-    };
-
-    checkFavourite();
-  }, [menuItemId]);
-
-  // Handle clicking the heart button
-  const toggleFavourite = async () => {
-    const user = auth.currentUser;
-    if (!user) {
-      alert("Please log in to save favourites!");
-      return;
-    }
-
-    const favRef = doc(db, 'users', user.uid, 'favourites', menuItemId);
+  async function toggleFavourite() {
+    const user = auth.currentUser
+    if (!user) { alert('Please log in to save favourites!'); return }
+    const favRef = doc(db, 'users', user.uid, 'favourites', menuItemId)
 
     try {
       if (isFavourite) {
-        // Remove from favourites
-        await deleteDoc(favRef);
-        setIsFavourite(false);
+        await deleteDoc(favRef)
       } else {
-        // Add to favourites (Remember to save the shopId so it works for every shop!)
-        await setDoc(favRef, {
-          menuItemId: menuItemId,
-          shopId: shopId, 
-          addedAt: new Date().toISOString()
-        });
-        setIsFavourite(true);
+        await setDoc(favRef, { menuItemId, shopId, addedAt: new Date().toISOString() })
       }
-    } catch (error) {
-      console.error("Error updating favourite:", error);
+    } catch (err) {
+      console.error('Error updating favourite:', err)
     }
-  };
+  }
 
-  if (loading) return <span>...</span>;
+  if (loading) return <span>...</span>
 
   return (
-    <button 
-      onClick={toggleFavourite} 
-      style={{ 
-        background: 'none', 
-        border: 'none', 
-        cursor: 'pointer', 
-        color: isFavourite ? 'red' : 'gray', 
-        fontSize: '24px' 
-      }}
-    >
-      {isFavourite ? '♥' : '♡'}
-    </button>
-  );
+    <span className="favourite-wrap">
+      <button
+        onClick={toggleFavourite}
+        style={{ background: 'none', border: 'none', cursor: 'pointer', color: isFavourite ? 'red' : 'gray', fontSize: '24px' }}
+      >
+        {isFavourite ? '♥' : '♡'}
+      </button>
+      {/* Show the "Saved copy" note if reading from cache and no pending writes */}
+      {fromCache && !note && <p className="cache-note">Saved copy from your last visit.</p>}
+      {/* Show the "Saved on this device" note if there are pending writes */}
+      {note && <p className="pending-note" style={{color: 'red', fontWeight: 'bold', fontSize: '12px'}} role="status">{note}</p>}
+    </span>
+  )
 }
 
-export default FavouriteButton;
+export default FavouriteButton

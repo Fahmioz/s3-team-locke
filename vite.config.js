@@ -66,15 +66,18 @@ export default defineConfig({
           },
 
           // Feature: Favourites · owner 2413839
+          // Cache the favourites config over HTTP. A .json pathname is never
+          // matched by the generic image routes, so this is not shadowed
+          // (Guide B1 Option A, same shape as queue-estimator-data).
           {
-            urlPattern: ({ request }) => request.destination === "image",
-            handler: "CacheFirst",
+            urlPattern: ({ url }) => url.pathname === "/data/favourites.json",
+            handler: "StaleWhileRevalidate",
             options: {
-              cacheName: "favourites-images",
-              expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 * 30 },
-              cacheableResponse: { statuses: [0, 200] },
+              cacheName: "favourites-data",
+              expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 7 },
             },
           },
+          
           // Feature: Category filter · owner 2414551
           // ── Feature: Category filter · owner 2414551 ──
           // A: my feature's data file (404 Kafe category list). Show the saved

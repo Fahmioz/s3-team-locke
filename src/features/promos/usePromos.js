@@ -29,6 +29,7 @@ export function useShopPromos(shopId) {
   const [promos, setPromos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [fromCache, setFromCache] = useState(false);
 
   useEffect(() => {
     if (!shopId) {
@@ -43,11 +44,15 @@ export function useShopPromos(shopId) {
     const q = query(collection(db, "promos"), where("shopId", "==", shopId));
     const unsubscribe = onSnapshot(
       q,
+      // Run again when a queued write reaches the server
+      { includeMetadataChanges: true },
       (snapshot) => {
         const list = snapshot.docs.map((d) => ({
           id: d.id,
           ...d.data(),
+          pending: d.metadata.hasPendingWrites,
         }));
+        setFromCache(snapshot.metadata.fromCache);
         setPromos(list);
         setLoading(false);
       },
@@ -60,7 +65,7 @@ export function useShopPromos(shopId) {
     return () => unsubscribe();
   }, [shopId]);
 
-  return { promos, loading, error };
+  return { promos, loading, error, fromCache };
 }
 
 export function useShopPromoOrders(shopId, ownerUid) {
@@ -97,7 +102,7 @@ export function useShopPromoOrders(shopId, ownerUid) {
   return promoOrders;
 }
 
-export async function createPromo(shopId, data) {
+export async function createPromo(shopId, data, onError) {
   if (!shopId) {
     throw new Error("Missing shop ID.");
   }
@@ -107,14 +112,17 @@ export async function createPromo(shopId, data) {
     throw new Error("Promo code is required.");
   }
 
-  const existingQ = query(
-    collection(db, "promos"),
-    where("shopId", "==", shopId),
-    where("code", "==", cleanCode)
-  );
-  const existingSnap = await getDocs(existingQ);
-  if (!existingSnap.empty) {
-    throw new Error(`Promo code "${cleanCode}" already exists for this shop.`);
+  // Offline, the form's check against the cached list is the duplicate guard.
+  if (navigator.onLine) {
+    const existingQ = query(
+      collection(db, "promos"),
+      where("shopId", "==", shopId),
+      where("code", "==", cleanCode)
+    );
+    const existingSnap = await getDocs(existingQ);
+    if (!existingSnap.empty) {
+      throw new Error(`Promo code "${cleanCode}" already exists for this shop.`);
+    }
   }
 
   const discountValue = Number(data.discountValue);
@@ -129,7 +137,8 @@ export async function createPromo(shopId, data) {
   const minSpend = Math.max(0, Number(data.minSpend) || 0);
   const maxUses = Math.max(1, Math.floor(Number(data.maxUses) || 1));
 
-  await addDoc(collection(db, "promos"), {
+  // Writes are not awaited: offline they wait in the queue on the phone.
+  addDoc(collection(db, "promos"), {
     shopId,
     code: cleanCode,
     description: String(data.description || "").trim(),
@@ -141,28 +150,28 @@ export async function createPromo(shopId, data) {
     active: true,
     grantedVouchers: [],
     createdAt: serverTimestamp(),
-  });
+  }).catch(onError);
 }
 
-export async function togglePromoActive(promoOrId, active) {
+export async function togglePromoActive(promoOrId, active, onError) {
   const promoId = resolvePromoId(promoOrId);
   if (!promoId) {
     throw new Error("Invalid promo ID.");
   }
-  await updateDoc(doc(db, "promos", promoId), {
+  updateDoc(doc(db, "promos", promoId), {
     active: Boolean(active),
-  });
+  }).catch(onError);
 }
 
-export async function deletePromo(promoOrId) {
+export async function deletePromo(promoOrId, onError) {
   const promoId = resolvePromoId(promoOrId);
   if (!promoId) {
     throw new Error("Invalid promo ID.");
   }
-  await deleteDoc(doc(db, "promos", promoId));
+  deleteDoc(doc(db, "promos", promoId)).catch(onError);
 }
 
-export async function grantPromoVip(promo, rawEmail, rawAmount) {
+export async function grantPromoVip(promo, rawEmail, rawAmount, onError) {
   const promoId = resolvePromoId(promo);
   if (!promoId) {
     throw new Error("Invalid promo ID.");
@@ -198,12 +207,12 @@ export async function grantPromoVip(promo, rawEmail, rawAmount) {
     });
   }
 
-  await updateDoc(doc(db, "promos", promoId), {
+  updateDoc(doc(db, "promos", promoId), {
     grantedVouchers: currentVouchers,
-  });
+  }).catch(onError);
 }
 
-export async function revokePromoVip(promo, targetEmail) {
+export async function revokePromoVip(promo, targetEmail, onError) {
   const promoId = resolvePromoId(promo);
   if (!promoId) {
     throw new Error("Invalid promo ID.");
@@ -218,7 +227,7 @@ export async function revokePromoVip(promo, targetEmail) {
     (v) => String(v.email || "").trim().toLowerCase() !== cleanEmail
   );
 
-  await updateDoc(doc(db, "promos", promoId), {
+  updateDoc(doc(db, "promos", promoId), {
     grantedVouchers: updatedVouchers,
-  });
+  }).catch(onError);
 }

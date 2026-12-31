@@ -52,6 +52,21 @@
   gap: 0.5rem;
 }
 
+.promo-tips {
+  font-size: 0.82rem;
+  padding-left: 1.1rem;
+}
+
+.pending-note {
+  display: inline-block;
+  margin-top: 0.4rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 8px;
+  background: #fff7e0;
+  color: #5c4300;
+  font-weight: 600;
+}
+
 /* Vendor Promo Cards */
 .promo-list {
   list-style: none;

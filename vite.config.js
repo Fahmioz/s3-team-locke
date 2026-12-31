@@ -98,6 +98,14 @@ export default defineConfig({
               cacheName: "queue-estimator-data",
             },
           },
+          // ── Feature: Promotions · owner 2410493 ──
+          // A: my feature's data file (promo tips). Show the saved copy at once,
+          // update it in the background.
+          {
+            urlPattern: ({ url }) => url.pathname === "/data/promos.json",
+            handler: "StaleWhileRevalidate",
+            options: { cacheName: "promos-data" },
+          },
         ],
       },
     }),

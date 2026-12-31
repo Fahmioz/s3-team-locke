@@ -24,6 +24,7 @@ function CartPage() {
       await placeOrders(user, cart, {
         ...details,
         promoCode: appliedPromo?.code || null,
+        promoShopId: appliedPromo?.shopId || null,
         discountAmount,
         isVipPromo: Boolean(appliedPromo?.isVip),
         finalTotal,
@@ -65,6 +66,8 @@ function CartPage() {
           <PromoInput
             shopId={shopId}
             subtotal={total}
+            studentUid={user?.uid}
+            studentEmail={user?.email}
             appliedPromo={appliedPromo}
             onApplyPromo={setAppliedPromo}
           />

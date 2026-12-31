@@ -6,6 +6,7 @@ import { useState, useEffect } from "react";
 import { collection, query, where, getDocs } from "firebase/firestore";
 import { db } from "../../firebase.js";
 import { useShopPromos } from "./usePromos.js";
+import { useOnlineStatus } from "../../hooks/useOnlineStatus.js";
 import "./promos.css";
 
 function calculateDiscount(promo, subtotal) {
@@ -29,6 +30,7 @@ function PromoInput({
   onApplyPromo,
 }) {
   const { promos } = useShopPromos(shopId);
+  const online = useOnlineStatus();
   const [codeInput, setCodeInput] = useState("");
   const [promoError, setPromoError] = useState("");
   const [checking, setChecking] = useState(false);
@@ -188,7 +190,7 @@ function PromoInput({
                 type="button"
                 className={`promo-chip ${isSelected ? "promo-chip--active" : ""}`}
                 onClick={() => handleApplyCode(p.code)}
-                disabled={checking}
+                disabled={checking || !online}
               >
                 {p.code} (
                 {p.discountType === "percent"
@@ -214,11 +216,13 @@ function PromoInput({
           className="btn"
           style={{ width: "auto" }}
           onClick={() => handleApplyCode()}
-          disabled={checking}
+          disabled={checking || !online}
         >
           {checking ? "Checking…" : "Apply"}
         </button>
       </div>
+
+      {!online && <p className="muted">Applying a promo needs a connection.</p>}
 
       {promoError && (
         <p className="field-error" style={{ marginTop: "0.4rem" }}>

@@ -7,7 +7,7 @@ import { useShopPromos } from "./usePromos.js";
 import "./promos.css";
 
 function PromoBanner({ shopId, userEmail }) {
-  const { promos } = useShopPromos(shopId);
+  const { promos, fromCache } = useShopPromos(shopId);
   const [copiedCode, setCopiedCode] = useState("");
 
   const cleanEmail = String(userEmail || "").trim().toLowerCase();
@@ -37,6 +37,8 @@ function PromoBanner({ shopId, userEmail }) {
           Tap a voucher to copy code
         </span>
       </div>
+
+      {fromCache && <p className="cache-note">Saved copy from your last visit.</p>}
 
       <div className="promo-banner-strip">
         {activePromos.map((promo) => {

@@ -33,6 +33,8 @@
 | Category list (404 Kafe) | `category-filter-data` (`/data/category-filter.json`) | StaleWhileRevalidate | 2414551 |
 | Category screen (vendor page) | Firestore cache | Saved copy note when from cache | 2414551 |
 | Favourites list | favourites-data ( /data/favourites.json ) | StaleWhileRevalidate + Firestore cache (queued writes) | 2413839 |
+| Promotions tips | `promos-data` (`/data/promos.json`) | StaleWhileRevalidate | 2410493 |
+| Promotions screen | Firestore cache | Saved copy note, vendor changes queued ("Waiting to send"), applying a code disabled offline | 2410493 |
 
 # React + Vite
 

@@ -14,7 +14,8 @@ const EMPTY = {
   photoUrl: "",
 };
 function MenuManager({ vendorId }) {
-  const { data: menu } = useSubscription(subscribeToVendorMenu, [vendorId], []);
+  const { data } = useSubscription(subscribeToVendorMenu, [vendorId], { items: [] });
+  const menu = data.items;
   const [values, setValues] = useState(EMPTY);
   const [error, setError] = useState("");
   const handleChange = (e) =>

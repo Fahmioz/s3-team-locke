@@ -1,6 +1,7 @@
 import { useMemo, useState, useEffect } from "react";
 import { Link, useParams } from "react-router";
 import { useVendor } from "../hooks/useVendor.js";
+import { useAuth } from "../hooks/useAuth.js";
 import MenuList from "../components/MenuList.jsx";
 import { Loading, ErrorMessage } from "../components/Status.jsx";
 import CategoryFilter from "../features/category-filter/CategoryFilter.jsx";
@@ -14,6 +15,7 @@ import { onAuthStateChanged } from "firebase/auth";
 
 function VendorPage() {
   const { id } = useParams();
+  const { user } = useAuth();
   const { vendor, menu, menuFromCache, loading, error } = useVendor(id);
   const { categories, activeCategory, filteredItems, selectCategory } =
     useCategoryFilter(id, menu);
@@ -95,7 +97,7 @@ function VendorPage() {
       <p className="muted">
         {vendor.location} · {vendor.openHours}
       </p>
-      <PromoBanner shopId={vendor.id} />
+      <PromoBanner shopId={vendor.id} userEmail={user?.email} />
       {/* GP PWA Guide B2.1 (Owner 2414551): tell the user when the menu is
           the saved Firestore copy, not a fresh server read. */}
       {menuFromCache && (

@@ -40,6 +40,16 @@ export async function placeOrders(user, cart, details) {
       status: "Received",
       createdAt: serverTimestamp(),
       vendorOwnerUid: lines[0].item.vendorOwnerUid ?? null,
+      // Promotions (2410493): saved on that shop's order only, so the
+      // one-use-per-student and VIP checks can count past redemptions.
+      ...(details.promoCode && details.promoShopId === vendorId
+        ? {
+            promoCode: details.promoCode,
+            discountAmount: details.discountAmount,
+            isVipPromo: details.isVipPromo,
+            finalTotal: details.finalTotal,
+          }
+        : {}),
     });
   }
 

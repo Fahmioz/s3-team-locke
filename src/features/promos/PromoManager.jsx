@@ -12,10 +12,12 @@ import {
   grantPromoVip,
   revokePromoVip,
 } from "./usePromos.js";
+import { usePromoTips } from "./usePromoTips.js";
 import "./promos.css";
 
 function PromoManager({ shopId, ownerUid }) {
-  const { promos, loading, error } = useShopPromos(shopId);
+  const { promos, loading, error, fromCache } = useShopPromos(shopId);
+  const tips = usePromoTips();
   const promoOrders = useShopPromoOrders(shopId, ownerUid);
 
   const [code, setCode] = useState("");
@@ -29,6 +31,11 @@ function PromoManager({ shopId, ownerUid }) {
   const [vipEmails, setVipEmails] = useState({});
   const [vipAmounts, setVipAmounts] = useState({});
   const [formError, setFormError] = useState("");
+
+  // e.g. rejected by the rules after syncing
+  function reportError(err) {
+    setFormError(err.message);
+  }
 
   async function handleCreate(e) {
     e.preventDefault();
@@ -56,7 +63,7 @@ function PromoManager({ shopId, ownerUid }) {
         discountValue,
         minSpend,
         maxUses,
-      });
+      }, reportError);
       setCode("");
       setDescription("");
       setDiscountValue("10");
@@ -72,7 +79,7 @@ function PromoManager({ shopId, ownerUid }) {
     try {
       const email = vipEmails[promo.id] || "";
       const amount = Number(vipAmounts[promo.id] ?? 2);
-      await grantPromoVip(promo, email, amount);
+      await grantPromoVip(promo, email, amount, reportError);
       setVipEmails((prev) => ({ ...prev, [promo.id]: "" }));
       setVipAmounts((prev) => ({ ...prev, [promo.id]: "2" }));
     } catch (err) {
@@ -104,6 +111,15 @@ function PromoManager({ shopId, ownerUid }) {
         Public promos allow 1 use per student up to the public cap. You can also grant exact VIP voucher counts to specific students on any promo below.
       </p>
 
+      {tips.length > 0 && (
+        <ul className="muted promo-tips">
+          {tips.map((tip) => (
+            <li key={tip}>{tip}</li>
+          ))}
+        </ul>
+      )}
+
+      {fromCache && <p className="cache-note">Saved copy from your last visit.</p>}
       {error && <p className="field-error">{error}</p>}
       {formError && <p className="field-error">{formError}</p>}
 
@@ -253,7 +269,7 @@ function PromoManager({ shopId, ownerUid }) {
                       <input
                         type="checkbox"
                         checked={Boolean(promo.active)}
-                        onChange={(e) => togglePromoActive(promo.id, e.target.checked)}
+                        onChange={(e) => togglePromoActive(promo.id, e.target.checked, reportError)}
                       />
                       Active
                     </label>
@@ -261,12 +277,16 @@ function PromoManager({ shopId, ownerUid }) {
                     <button
                       type="button"
                       className="btn promo-btn-danger"
-                      onClick={() => deletePromo(promo.id)}
+                      onClick={() => deletePromo(promo.id, reportError)}
                     >
                       Delete
                     </button>
                   </div>
                 </div>
+
+                {promo.pending && (
+                  <small className="pending-note">Waiting to send</small>
+                )}
 
                 {/* Public Limit Progress Bar */}
                 <div className="promo-progress-wrap">
@@ -334,7 +354,7 @@ function PromoManager({ shopId, ownerUid }) {
                             <button
                               type="button"
                               className="promo-vip-remove"
-                              onClick={() => revokePromoVip(promo, voucher.email)}
+                              onClick={() => revokePromoVip(promo, voucher.email, reportError)}
                               aria-label={`Revoke vouchers for ${voucher.email}`}
                             >
                               ×

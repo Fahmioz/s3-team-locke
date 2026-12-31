@@ -35,6 +35,8 @@
 | Favourites list | favourites-data ( /data/favourites.json ) | StaleWhileRevalidate + Firestore cache (queued writes) | 2413839 |
 | Promotions tips | `promos-data` (`/data/promos.json`) | StaleWhileRevalidate | 2410493 |
 | Promotions screen | Firestore cache | Saved copy note, vendor changes queued ("Waiting to send"), applying a code disabled offline | 2410493 |
+| Queue preparation time| `queue-estimator-data` (`/data/queue-estimator.json`) | StaleWhileRevalidate | 2415935 |
+| Queue estimates (student/vendor) | Firestore cache | Cached reads, saved copy note when from cache | 2415935 |
 
 # React + Vite
 

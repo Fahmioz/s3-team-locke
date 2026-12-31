@@ -55,14 +55,13 @@ export default defineConfig({
         // Each urlPattern is copied into sw.js as text: write it in full.
         runtimeCaching: [
           // Feature: Ratings and reviews · owner 2411601
+          // A: my feature's data file. Show the saved copy at once,
+          // update it in the background (Guide B1 Option A).
           {
-            urlPattern: ({ request }) => request.destination === "image",
-            handler: "CacheFirst",
-            options: {
-              cacheName: "ratings-and-reviews-images",
-              expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 30 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
+            urlPattern: ({ url }) =>
+              url.pathname === "/data/ratings-and-reviews.json",
+            handler: "StaleWhileRevalidate",
+            options: { cacheName: "ratings-and-reviews-data" },
           },
 
           // Feature: Favourites · owner 2413839
@@ -77,7 +76,7 @@ export default defineConfig({
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 7 },
             },
           },
-          
+
           // Feature: Category filter · owner 2414551
           // ── Feature: Category filter · owner 2414551 ──
           // A: my feature's data file (404 Kafe category list). Show the saved

@@ -9,6 +9,7 @@ export default function RatingStars({ user, shopId, orderId, orderStatus }) {
   const [submitted, setSubmitted] = useState(false);
   const [alreadyReviewed, setAlreadyReviewed] = useState(false);
   const [checking, setChecking] = useState(true);
+  const [pending, setPending] = useState(false);
 
   // Check once on mount whether a review already exists for THIS order.
   // (We use orderId as the review doc id, so this is a direct getDoc.)
@@ -36,30 +37,36 @@ export default function RatingStars({ user, shopId, orderId, orderStatus }) {
   // Gate: signed-in student + order actually collected (case-insensitive)
   const canReview = !!user && String(orderStatus).toLowerCase() === "collected";
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     if (!user || !shopId || !orderId || rating === 0) {
       alert("Please select a rating before submitting.");
       return;
     }
-    try {
-      await setDoc(doc(db, "reviews", orderId), {
-        orderId,
-        shopId,
-        userId: user.uid,
-        userName: user.displayName || user.email || "Anonymous",
-        rating,
-        comment,
-        timestamp: serverTimestamp(),
+    // Offline, setDoc only resolves once the server has the write,
+    // so update the screen now and clear the note later.
+    setPending(true);
+    setSubmitted(true);
+    setDoc(doc(db, "reviews", orderId), {
+      orderId,
+      shopId,
+      userId: user.uid,
+      userName: user.displayName || user.email || "Anonymous",
+      rating,
+      comment,
+      timestamp: serverTimestamp(),
+    })
+      .then(() => setPending(false))
+      .catch((err) => {
+        setPending(false);
+        setSubmitted(false);
+        alert("Submit failed: " + err.message);
       });
-      setSubmitted(true);
-      setAlreadyReviewed(true);
-    } catch (err) {
-      alert("Submit failed: " + err.message);
-    }
   };
 
   if (checking) return null;
+  if (pending)
+    return <p className="pending-note">Review saved. Waiting to send.</p>;
   if (submitted || alreadyReviewed)
     return (
       <p className="muted" style={{ marginTop: 12, color: "#0f6b5c" }}>

@@ -37,6 +37,8 @@
 | Promotions screen | Firestore cache | Saved copy note, vendor changes queued ("Waiting to send"), applying a code disabled offline | 2410493 |
 | Queue preparation time| `queue-estimator-data` (`/data/queue-estimator.json`) | StaleWhileRevalidate | 2415935 |
 | Queue estimates (student/vendor) | Firestore cache | Cached reads, saved copy note when from cache | 2415935 |
+| Reviews heading | `ratings-and-reviews-data` (`/data/ratings-and-reviews.json`) | StaleWhileRevalidate | 2411601 |
+| Reviews screen | Firestore cache | Saved copy note when from cache, new review queued ("Waiting to send") | 2411601 |
 
 # React + Vite
 

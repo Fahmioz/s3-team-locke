@@ -21,7 +21,12 @@ function VendorPage() {
     useCategoryFilter(id, menu);
 
   // Feature: Ratings and reviews | Owner: 2411601
-  const { reviews, loading: reviewsLoading } = useReviews(id);
+  const {
+    reviews,
+    loading: reviewsLoading,
+    fromCache: reviewsFromCache,
+    heading: reviewsHeading,
+  } = useReviews(id);
 
   const items = useMemo(
     () =>
@@ -57,7 +62,7 @@ function VendorPage() {
 
   // Use the route `id` (always defined) instead of vendor.id (can be null while loading)
   const favItemIds = new Set(
-    favourites.filter((f) => f.shopId === id).map((f) => f.menuItemId)
+    favourites.filter((f) => f.shopId === id).map((f) => f.menuItemId),
   );
   const favItems = items.filter((item) => favItemIds.has(item.id));
   const regularItems = items.filter((item) => !favItemIds.has(item.id));
@@ -84,8 +89,8 @@ function VendorPage() {
   const avgRating =
     reviews.length > 0
       ? Math.round(
-        reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length,
-      )
+          reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length,
+        )
       : 0;
 
   return (
@@ -113,18 +118,25 @@ function VendorPage() {
       {/* Show Favourites section if the user has favourited items in this shop */}
       {favItems.length > 0 && (
         <>
-          <h3 className="section-title" style={{ marginTop: '20px' }}>My Favourites</h3>
+          <h3 className="section-title" style={{ marginTop: "20px" }}>
+            My Favourites
+          </h3>
           <MenuList items={favItems} shopId={vendor.id} />
         </>
       )}
 
       {/* Show the rest of the menu */}
-      <h3 className="section-title" style={{ marginTop: '20px' }}>Full Menu</h3>
+      <h3 className="section-title" style={{ marginTop: "20px" }}>
+        Full Menu
+      </h3>
       <MenuList items={regularItems} shopId={vendor.id} />
 
       {/* Feature: Ratings and reviews | Owner: 2411601 */}
       <section style={{ marginTop: 32 }}>
-        <h3 className="section-title">Reviews</h3>
+        <h3 className="section-title">{reviewsHeading}</h3>
+        {reviewsFromCache && !reviewsLoading && (
+          <p className="cache-note">Saved copy from your last visit.</p>
+        )}
         {reviewsLoading ? (
           <p className="muted">Loading reviews...</p>
         ) : reviews.length === 0 ? (
@@ -179,6 +191,10 @@ function VendorPage() {
                     <p style={{ margin: "4px 0", fontStyle: "italic" }}>
                       {review.comment}
                     </p>
+                  )}
+
+                  {review.pending && (
+                    <p className="pending-note">Waiting to send</p>
                   )}
 
                   {/* Date */}

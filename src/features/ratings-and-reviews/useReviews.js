@@ -6,6 +6,16 @@ import { db } from "../../firebase";
 export function useReviews(shopId) {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fromCache, setFromCache] = useState(false);
+  const [heading, setHeading] = useState("Reviews");
+
+  // Loaded over HTTP, so the service worker can cache it.
+  useEffect(() => {
+    fetch("/data/ratings-and-reviews.json")
+      .then((res) => res.json())
+      .then((data) => setHeading(data.heading || "Reviews"))
+      .catch(() => {}); // offline and never loaded: keep the default
+  }, []);
 
   useEffect(() => {
     // If no shopId is passed, stop loading immediately
@@ -20,16 +30,19 @@ export function useReviews(shopId) {
 
     const unsubscribe = onSnapshot(
       q,
+      { includeMetadataChanges: true },
       (snapshot) => {
         const data = snapshot.docs.map((doc) => ({
           id: doc.id,
           ...doc.data(),
+          pending: doc.metadata.hasPendingWrites,
         }));
         // Sort newest first
         data.sort(
           (a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0),
         );
         setReviews(data);
+        setFromCache(snapshot.metadata.fromCache);
         setLoading(false);
       },
       (error) => {
@@ -42,5 +55,5 @@ export function useReviews(shopId) {
     return () => unsubscribe();
   }, [shopId]);
 
-  return { reviews, loading };
+  return { reviews, loading, fromCache, heading };
 }

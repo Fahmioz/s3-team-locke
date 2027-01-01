@@ -1,0 +1,79 @@
+{
+  "base": "https://s3-team-locke.web.app",
+  "checkedAt": "2027-01-01T16:33:16.879Z",
+  "swAfterReload": {
+    "regs": [
+      {
+        "scope": "https://s3-team-locke.web.app/",
+        "active": "activated",
+        "scriptURL": "https://s3-team-locke.web.app/sw.js"
+      }
+    ],
+    "controller": true,
+    "caches": [
+      "workbox-precache-v2-https://s3-team-locke.web.app/"
+    ]
+  },
+  "manifest": {
+    "url": "https://s3-team-locke.web.app/manifest.webmanifest",
+    "err": null,
+    "name": "CampusEats: Mahallah Food Pre-order",
+    "short_name": "CampusEats",
+    "display": "standalone",
+    "start_url": "/",
+    "icons": [
+      {
+        "src": "/icons/pwa-192x192.png",
+        "sizes": "192x192",
+        "type": "image/png"
+      },
+      {
+        "src": "/icons/pwa-512x512.png",
+        "sizes": "512x512",
+        "type": "image/png"
+      },
+      {
+        "src": "/icons/maskable-512x512.png",
+        "sizes": "512x512",
+        "type": "image/png",
+        "purpose": "maskable"
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "My orders",
+        "short_name": "Orders",
+        "url": "/orders"
+      },
+      {
+        "name": "Drinks at 404 Kafe",
+        "short_name": "Drinks",
+        "url": "/vendor/2414551-kafe-404?cat=Drinks"
+      }
+    ]
+  },
+  "icons": [
+    {
+      "src": "/icons/pwa-192x192.png",
+      "sizes": "192x192",
+      "status": 200,
+      "bytes": 4454,
+      "pngWH": "192x192"
+    },
+    {
+      "src": "/icons/pwa-512x512.png",
+      "sizes": "512x512",
+      "status": 200,
+      "bytes": 13131,
+      "pngWH": "512x512"
+    },
+    {
+      "src": "/icons/maskable-512x512.png",
+      "sizes": "512x512",
+      "status": 200,
+      "bytes": 9608,
+      "pngWH": "512x512"
+    }
+  ],
+  "errors": []
+}

@@ -27,12 +27,13 @@
 | App shell (HTML, JS, CSS, icons) | Precache | Precache | Setup lead (2414551) |
 | Page URLs (`/vendor/:id`, `/orders`) | navigateFallback | `index.html` | Setup lead (2414551) |
 | `/__/auth/` (Google sign-in) | Denylist | Network only | Setup lead (2414551) |
-| Menu photos | `ratings-and-reviews-images` / `favourites-images` | CacheFirst | Setup lead (2414551) |
+| Menu photos | `menu-images` | CacheFirst | Setup lead (2414551) |
 | Firestore data | Firestore cache | Cached reads, queued writes | Setup lead (2414551) |
 | Log-in / register | Disabled offline | "You need a connection to log in." | Setup lead (2414551) |
 | Category list (404 Kafe) | `category-filter-data` (`/data/category-filter.json`) | StaleWhileRevalidate | 2414551 |
 | Category screen (vendor page) | Firestore cache | Saved copy note when from cache | 2414551 |
 | Favourites list | favourites-data ( /data/favourites.json ) | StaleWhileRevalidate + Firestore cache (queued writes) | 2413839 |
+| Favourites screen | Firestore cache | Saved copy note when from cache, "Saved on this device" while a favourite write is queued | 2413839 |
 | Promotions tips | `promos-data` (`/data/promos.json`) | StaleWhileRevalidate | 2410493 |
 | Promotions screen | Firestore cache | Saved copy note, vendor changes queued ("Waiting to send"), applying a code disabled offline | 2410493 |
 | Queue preparation time| `queue-estimator-data` (`/data/queue-estimator.json`) | StaleWhileRevalidate | 2415935 |

@@ -4,7 +4,13 @@
 // works for every shop.
 import { ALL_CATEGORY } from "./categoryFilter.js";
 
-function CategoryFilter({ shopId, categories, activeCategory, onSelect }) {
+function CategoryFilter({
+  shopId,
+  categories,
+  activeCategory,
+  onSelect,
+  showSavedCopyNote = false,
+}) {
   return (
     <div
       className="category-filters"
@@ -12,6 +18,10 @@ function CategoryFilter({ shopId, categories, activeCategory, onSelect }) {
       aria-label="Filter menu by category"
       data-shop-id={shopId}
     >
+      {/* GP PWA Guide B2.1 (Owner 2414551): saved-copy note lives with the feature */}
+      {showSavedCopyNote && (
+        <p className="cache-note">Saved copy from your last visit.</p>
+      )}
       {[ALL_CATEGORY, ...categories].map((category) => {
         const active = category === activeCategory;
         return (

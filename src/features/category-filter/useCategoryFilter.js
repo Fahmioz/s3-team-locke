@@ -18,7 +18,7 @@ import {
   saveSelection,
 } from "./categoryFilter.js";
 
-export function useCategoryFilter(shopId, menu) {
+export function useCategoryFilter(shopId, menu, menuFromCache = false) {
   const [chosenByShop, setChosenByShop] = useState({});
   const [searchParams] = useSearchParams();
   const urlCategory = searchParams.get("cat");
@@ -63,7 +63,18 @@ export function useCategoryFilter(shopId, menu) {
     setChosenByShop((prev) => ({ ...prev, [shopId]: category }));
   }
 
-  return { categories, activeCategory, filteredItems, selectCategory };
+  // GP PWA Guide B2.1 (Owner 2414551): reads use includeMetadataChanges in
+  // services/vendors.js; the flag arrives here via useVendor so this hook
+  // (in src/features/category-filter/) owns the offline note decision.
+  const showSavedCopyNote = Boolean(menuFromCache);
+
+  return {
+    categories,
+    activeCategory,
+    filteredItems,
+    selectCategory,
+    showSavedCopyNote,
+  };
 }
 
 export { ALL_CATEGORY };

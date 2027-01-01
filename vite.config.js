@@ -105,6 +105,18 @@ export default defineConfig({
             handler: "StaleWhileRevalidate",
             options: { cacheName: "promos-data" },
           },
+          // ── App: menu photos (links to other sites) · Setup lead 2414551 ──
+          // Kept last on purpose: member routes come first (first match wins),
+          // so this generic image route never shadows their *-data routes.
+          {
+            urlPattern: ({ request }) => request.destination === "image",
+            handler: "CacheFirst",
+            options: {
+              cacheName: "menu-images",
+              expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
         ],
       },
     }),

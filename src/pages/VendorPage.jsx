@@ -17,8 +17,13 @@ function VendorPage() {
   const { id } = useParams();
   const { user } = useAuth();
   const { vendor, menu, menuFromCache, loading, error } = useVendor(id);
-  const { categories, activeCategory, filteredItems, selectCategory } =
-    useCategoryFilter(id, menu);
+  const {
+    categories,
+    activeCategory,
+    filteredItems,
+    selectCategory,
+    showSavedCopyNote,
+  } = useCategoryFilter(id, menu, menuFromCache);
 
   // Feature: Ratings and reviews | Owner: 2411601
   const {
@@ -103,16 +108,12 @@ function VendorPage() {
         {vendor.location} · {vendor.openHours}
       </p>
       <PromoBanner shopId={vendor.id} userEmail={user?.email} />
-      {/* GP PWA Guide B2.1 (Owner 2414551): tell the user when the menu is
-          the saved Firestore copy, not a fresh server read. */}
-      {menuFromCache && (
-        <p className="cache-note">Saved copy from your last visit.</p>
-      )}
       <CategoryFilter
         shopId={vendor.id}
         categories={categories}
         activeCategory={activeCategory}
         onSelect={selectCategory}
+        showSavedCopyNote={showSavedCopyNote}
       />
 
       {/* Show Favourites section if the user has favourited items in this shop */}

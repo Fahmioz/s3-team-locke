@@ -93,6 +93,20 @@ describe("useCategoryFilter", () => {
     expect(result.current.filteredItems).toHaveLength(menu.length);
   });
 
+  it("surfaces the B2 saved-copy flag only when the menu came from cache", () => {
+    const online = renderHook(
+      () => useCategoryFilter("2414551-kafe-404", menu, false),
+      { wrapper: noCat },
+    );
+    expect(online.result.current.showSavedCopyNote).toBe(false);
+
+    const offline = renderHook(
+      () => useCategoryFilter("2414551-kafe-404", menu, true),
+      { wrapper: noCat },
+    );
+    expect(offline.result.current.showSavedCopyNote).toBe(true);
+  });
+
   it("reads ?cat= from the URL (Week 9 manifest shortcut) and it wins over the saved selection", () => {
     saveSelection("2414551-kafe-404", "Noodles");
 
